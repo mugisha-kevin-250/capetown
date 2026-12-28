@@ -1488,8 +1488,8 @@ document.addEventListener('click',function(event){
 <section class="recent-card CapeTown-menu-admin"><span class="CapeTown-section-kicker">CapeTown DIGITAL MENU</span><h2>Menu categories</h2><p>Create and manage the categories customers can browse.</p>
 <form id="menuCategoryForm" class="CapeTown-message-form"><input type="hidden" id="menuCategoryId"><label>Category name<input id="menuCategoryName" required placeholder="Main dishes"></label><label>Description<input id="menuCategoryDescription" placeholder="Optional description"></label><div><button class="btn-add" type="submit" id="saveMenuCategory">Add category</button><button class="btn-add" type="button" id="cancelMenuCategory" hidden>Cancel</button></div></form><div id="menuCategoriesList" class="menu-admin-list"></div></section>
 <section class="recent-card CapeTown-menu-admin"><span class="CapeTown-section-kicker">PRODUCT CATALOGUE</span><h2>Menu products</h2><p>Add products with names, prices, descriptions and optional photos.</p>
-<form id="menuProductForm" class="CapeTown-message-form"><input type="hidden" id="menuProductId"><label>Product name<input id="menuProductName" required placeholder="Grilled chicken"></label><label>Price (RWF)<input id="menuProductPrice" type="number" min="0" step="1" required></label><label>Category<select id="menuProductCategory" required><option value="">Create a category first</option></select></label><label>Description<textarea id="menuProductDescription" rows="2"></textarea></label><label>Product image URL<input id="menuProductImage" type="url" placeholder="https://example.com/photo.jpg or http://example.com/photo.jpg"></label><label>Or upload an image from your device<input id="menuProductImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
-<div class="CapeTown-product-image-preview-wrap" aria-live="polite"><img id="menuProductImagePreview" class="wiki-image-preview" alt="Product image preview"><div id="productImagePreviewStatus" class="wiki-image-status">Product photo is optional. Add an image link or upload a photo, or leave it blank.</div></div><div class="CapeTown-product-publish-actions" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0 4px;border-top:1px solid #e5ebe5"><button class="btn-add" type="submit" id="saveMenuProduct" data-publish="true" style="background:linear-gradient(135deg,#1d6847,#12452f);margin:0;min-height:48px;font-size:1rem;padding:12px 22px"><i class="fas fa-cloud-upload-alt"></i> Publish product</button><button class="btn-add" type="submit" id="saveMenuProductDraft" data-publish="false" style="background:#64748b;margin:0;min-height:48px">Save as draft</button><button class="btn-add" type="button" id="cancelMenuProduct" hidden>Cancel</button><span style="flex-basis:100%;font-size:.82rem;color:#647568">Published products appear on the customer menu. Drafts stay hidden until published.</span></div></form><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0"><button class="btn-add" type="button" id="publishAllMenuProductsBtn" style="background:#16804a;margin:0"><i class="fas fa-globe"></i> Publish all products to customer menu</button><span id="publishAllMenuProductsStatus" role="status" aria-live="polite" style="font-size:.85rem;color:#52675a"></span></div><div id="menuProductsList" class="menu-admin-list"></div></section></div><div id="tabSettings" class="tab-content"><section class="recent-card CapeTown-security-card"><span class="CapeTown-section-kicker">ADMINISTRATOR SECURITY</span><h2>Update login details</h2><p>Confirm your current password before changing your administrator email or password.</p>
+<form id="menuProductForm" class="CapeTown-message-form"><input type="hidden" id="menuProductId"><label>Product name<input id="menuProductName" required placeholder="Grilled chicken"></label><label>Price (RWF)<input id="menuProductPrice" type="number" min="0" step="1" required></label><label>Category<select id="menuProductCategory" required><option value="">Create a category first</option></select></label><label>Description<textarea id="menuProductDescription" rows="2"></textarea></label><label>Product image URL<input id="menuProductImage" type="url" placeholder="https://example.com/photo.jpg or http://example.com/photo.jpg"></label>
+<div class="CapeTown-product-image-preview-wrap" aria-live="polite"><img id="menuProductImagePreview" class="wiki-image-preview" alt="Product image preview"><div id="productImagePreviewStatus" class="wiki-image-status">Paste a direct image URL. CapeTown displays it from its original host and does not store a copy.</div></div><div class="CapeTown-product-publish-actions" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0 4px;border-top:1px solid #e5ebe5"><button class="btn-add" type="submit" id="saveMenuProduct" data-publish="true" style="background:linear-gradient(135deg,#1d6847,#12452f);margin:0;min-height:48px;font-size:1rem;padding:12px 22px"><i class="fas fa-cloud-upload-alt"></i> Publish product</button><button class="btn-add" type="submit" id="saveMenuProductDraft" data-publish="false" style="background:#64748b;margin:0;min-height:48px">Save as draft</button><button class="btn-add" type="button" id="cancelMenuProduct" hidden>Cancel</button><span style="flex-basis:100%;font-size:.82rem;color:#647568">Published products appear on the customer menu. Drafts stay hidden until published.</span></div></form><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0"><button class="btn-add" type="button" id="importCapeTownCatalogueBtn" style="background:#175d9b;margin:0"><i class="fas fa-images"></i> Import complete CapeTown catalogue</button><span id="importCapeTownCatalogueStatus" role="status" aria-live="polite" style="font-size:.85rem;color:#52675a"></span><button class="btn-add" type="button" id="publishAllMenuProductsBtn" style="background:#16804a;margin:0"><i class="fas fa-globe"></i> Publish all products to customer menu</button><span id="publishAllMenuProductsStatus" role="status" aria-live="polite" style="font-size:.85rem;color:#52675a"></span></div><div id="menuProductsList" class="menu-admin-list"></div></section></div><div id="tabSettings" class="tab-content"><section class="recent-card CapeTown-security-card"><span class="CapeTown-section-kicker">ADMINISTRATOR SECURITY</span><h2>Update login details</h2><p>Confirm your current password before changing your administrator email or password.</p>
 <form id="adminCredentialsForm" class="CapeTown-message-form"><label>Current password<input type="password" id="adminCurrentPassword" autocomplete="current-password" required></label>
 <label>New administrator email (optional)<input type="email" id="adminNewEmail" autocomplete="email" placeholder="new-email@example.com"></label>
 <label>New password (optional)<input type="password" id="adminNewPassword" minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label>
@@ -1853,9 +1853,29 @@ document.addEventListener('click',function(event){
           document.querySelectorAll('[data-prod-del]').forEach(b=>b.onclick=async()=>{if(!(await showConfirmModal('Delete this product?','Delete product')))return;try{await apiFetch('/admin/menu/products/'+encodeURIComponent(b.dataset.prodDel),{method:'DELETE'});menuAdminProducts=menuAdminProducts.filter(p=>p.id!==b.dataset.prodDel);await renderMenuAdmin();showToast('Product deleted permanently','success')}catch(e){showToast(e.message,'error')}});
           document.querySelectorAll('[data-prod-publish]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Publishing…';try{await apiFetch('/admin/menu/products/'+encodeURIComponent(b.dataset.prodPublish)+'/publish',{method:'PATCH',body:JSON.stringify({available:true})});await renderMenuAdmin();showToast('Product published and visible to customers','success')}catch(e){b.disabled=false;b.textContent='Publish';showToast(e.message,'error')}});
         }
+        document.getElementById('importCapeTownCatalogueBtn').addEventListener('click',async()=>{
+          const button=document.getElementById('importCapeTownCatalogueBtn');
+          const status=document.getElementById('importCapeTownCatalogueStatus');
+          if(!(await showConfirmModal('Import all 25 CapeTown categories and the full product list, find unique Wikimedia Commons images, and publish products that receive a suitable licensed image? Products without a verified image will remain hidden.','Import catalogue')))return;
+          button.disabled=true;status.textContent='Starting catalogue import…';
+          try{
+            await apiFetch('/api/admin/menu/import-starter-catalogue',{method:'POST',body:JSON.stringify({})});
+            let job;
+            do{
+              await new Promise(resolve=>setTimeout(resolve,5000));
+              job=await apiFetch('/api/admin/menu/import-starter-catalogue/status?_='+Date.now());
+              status.textContent='Finding unique HD photos: '+job.processed+'/'+job.total+' · published '+(job.published||0)+' · awaiting image '+(job.missing||0);
+            }while(job.running);
+            await renderMenuAdmin();
+            if(job.error)throw new Error(job.error);
+            status.textContent='Finished: '+job.published+' published with unique images; '+job.missing+' need a suitable image.';
+            showToast(job.published+' products published. '+job.missing+' need image review.','success');
+          }catch(error){status.textContent=error.message||'Catalogue import failed.';showToast(status.textContent,'error');}
+          finally{button.disabled=false;}
+        });
         document.getElementById('publishAllMenuProductsBtn').addEventListener('click',async()=>{const status=document.getElementById('publishAllMenuProductsStatus');const button=document.getElementById('publishAllMenuProductsBtn');if(!(await showConfirmModal('Publish every saved menu product so customers can see it?','Publish all')))return;button.disabled=true;status.textContent='Publishing products…';try{const result=await apiFetch('/admin/menu/products/publish-all',{method:'POST',body:JSON.stringify({})});await renderMenuAdmin();status.textContent=result.published+' products are now published.';showToast(result.published+' products published to the customer menu','success')}catch(error){status.textContent=error.message||'Could not publish products.';showToast(status.textContent,'error')}finally{button.disabled=false;}});
         function resetMenuCategory(){document.getElementById('menuCategoryForm').reset();document.getElementById('menuCategoryId').value='';document.getElementById('saveMenuCategory').textContent='Add category';document.getElementById('cancelMenuCategory').hidden=true}
-        function resetMenuProduct(){document.getElementById('menuProductForm').reset();productImageFile.value='';updateProductImagePreview('');document.getElementById('menuProductId').value='';document.getElementById('saveMenuProduct').innerHTML='<i class="fas fa-cloud-upload-alt"></i> Publish product';document.getElementById('saveMenuProductDraft').hidden=false;document.getElementById('cancelMenuProduct').hidden=true}
+        function resetMenuProduct(){document.getElementById('menuProductForm').reset();updateProductImagePreview('');document.getElementById('menuProductId').value='';document.getElementById('saveMenuProduct').innerHTML='<i class="fas fa-cloud-upload-alt"></i> Publish product';document.getElementById('saveMenuProductDraft').hidden=false;document.getElementById('cancelMenuProduct').hidden=true}
         document.getElementById('menuCategoryForm').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('menuCategoryId').value;const body={name:document.getElementById('menuCategoryName').value,description:document.getElementById('menuCategoryDescription').value};try{await apiFetch('/admin/menu/categories'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});resetMenuCategory();await renderMenuAdmin();showToast('Category saved','success')}catch(err){showToast(err.message,'error')}});
 
         const productImageInput=document.getElementById('menuProductImage');
@@ -1866,21 +1886,15 @@ document.addEventListener('click',function(event){
           const token=++productImageCheckToken;productImageIsLoaded=false;
           productImagePreview.removeAttribute('src');productImagePreview.classList.remove('visible');
           const value=String(url||'').trim();
-          if(!value){productImagePreviewStatus.textContent='Product photo is optional. Add an image link or upload a photo, or leave it blank.';return;}
+          if(!value){productImagePreviewStatus.textContent='Paste a direct image URL. CapeTown displays it from its original host and does not store a copy.';return;}
           if(!/^https?:\/\//i.test(value)){productImagePreviewStatus.textContent='Enter a valid HTTP or HTTPS image link.';return;}
           productImageIsLoaded=true;
-          productImagePreviewStatus.textContent='Checking the image link through CapeTown when you save. Some image sites block browser previews, but CapeTown will import the actual image file.';
-          productImagePreview.onload=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.add('visible');productImagePreviewStatus.textContent='Image preview loaded. CapeTown will store its own copy when you save.';};
-          productImagePreview.onerror=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.remove('visible');productImagePreviewStatus.textContent='Preview unavailable from this image host. You can still save; CapeTown will download and store the image on its own server.';};
+          productImagePreviewStatus.textContent='Loading preview directly from the original image host.';
+          productImagePreview.onload=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.add('visible');productImagePreviewStatus.textContent='Image preview loaded. The original image URL will be saved without downloading the file.';};
+          productImagePreview.onerror=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.remove('visible');productImagePreviewStatus.textContent='This host blocks previews. The direct URL can still be saved, but customers may not see the image if the host blocks external display.';};
           productImagePreview.src=value;
         }
-        const productImageFile=document.getElementById('menuProductImageFile');
-        productImageFile.addEventListener('change',()=>{
-          const file=productImageFile.files&&productImageFile.files[0];if(!file)return;
-          if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>8*1024*1024){productImageFile.value='';showToast('Choose a JPG, PNG, WEBP or GIF image up to 8 MB.','error');return;}
-          const reader=new FileReader();reader.onload=()=>{productImagePreview.src=reader.result;productImagePreview.classList.add('visible');productImageIsLoaded=true;productImagePreviewStatus.textContent='Image ready · '+(file.size/1024/1024).toFixed(2)+' MB. CapeTown will store it when you save.';};reader.onerror=()=>showToast('Could not read this image file.','error');reader.readAsDataURL(file);
-        });
-        productImageInput.addEventListener('input',()=>{productImageFile.value='';updateProductImagePreview(productImageInput.value)});
+        productImageInput.addEventListener('input',()=>updateProductImagePreview(productImageInput.value));
         productImageInput.addEventListener('change',()=>updateProductImagePreview(productImageInput.value));
         document.getElementById('menuProductForm').addEventListener('submit',async e=>{
           e.preventDefault();
@@ -1888,9 +1902,8 @@ document.addEventListener('click',function(event){
           const submitter=e.submitter;
           const shouldPublish=submitter&&submitter.dataset.publish!==undefined?submitter.dataset.publish==='true':true;
           let imageUrl=document.getElementById('menuProductImage').value.trim();
-          const selectedImage=productImageFile.files&&productImageFile.files[0];
-          if(imageUrl&&!selectedImage&&!/^https:\/\//i.test(imageUrl)){
-            showToast('Please use a secure HTTPS image URL, or upload the image from your device.','error');
+          if(imageUrl&&!/^https?:\/\//i.test(imageUrl)){
+            showToast('Please enter a valid HTTP or HTTPS image URL.','error');
             return;
           }
           const body={
@@ -1898,7 +1911,7 @@ document.addEventListener('click',function(event){
             price:Number(document.getElementById('menuProductPrice').value),
             category_id:document.getElementById('menuProductCategory').value,
             description:document.getElementById('menuProductDescription').value.trim(),
-            image_url:'',
+            image_url:imageUrl,
             available:shouldPublish
           };
           const saveButton=document.getElementById('saveMenuProduct');
@@ -1908,28 +1921,14 @@ document.addEventListener('click',function(event){
           const originalLabel=submitter?submitter.innerHTML:'';
           if(submitter)submitter.innerHTML='<i class="fas fa-spinner fa-spin"></i> '+(shouldPublish?'Publishing...':'Saving...');
           try{
-            if(selectedImage){
-              const dataUrl=await new Promise((resolve,reject)=>{
-                const reader=new FileReader();
-                reader.onload=()=>resolve(reader.result);
-                reader.onerror=()=>reject(new Error('Could not read the selected image.'));
-                reader.readAsDataURL(selectedImage);
-              });
-              const imported=await apiFetch('/admin/menu/images/upload',{method:'POST',body:JSON.stringify({dataUrl})});
-              imageUrl=imported.image_url;
-            }else if(imageUrl){
-              productImagePreviewStatus.textContent='Importing image into CapeTown storage…';
-              const imported=await apiFetch('/admin/menu/images/import',{method:'POST',body:JSON.stringify({url:imageUrl})});
-              imageUrl=imported.image_url;
-            }
             body.image_url=imageUrl;
             await apiFetch('/admin/menu/products'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});
             resetMenuProduct();
             await renderMenuAdmin();
             showToast(shouldPublish?'Product published and visible to customers':'Product saved as a hidden draft','success');
           }catch(err){
-            showToast(err.message||'Could not save product image. Try uploading the image from your device.','error');
-            productImagePreviewStatus.textContent=err.message||'CapeTown could not download this image. Save it to your device and upload it instead.';
+            showToast(err.message||'Could not save product. Check the image URL and try again.','error');
+            productImagePreviewStatus.textContent=err.message||'Could not save product. Check the direct image URL.';
           }finally{
             saveButton.disabled=false;
             draftButton.disabled=false;
