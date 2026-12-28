@@ -1,26 +1,754 @@
-// CapeTown starter restaurant catalogue. Prices are editable by administrators in Edit Product.
+// CapeTown restaurant catalogue supplied by the restaurant owner.
+// Prices are in Rwandan francs (RWF). Product names and category spellings are preserved.
 const groups = [
-["Rwandan & African dishes","Traditional and contemporary Rwandan and African meals",[
-["Isombe","Cassava leaves slowly cooked with groundnuts."],["Ugali","Soft maize meal served as a filling staple."],["Matoke","Steamed green bananas with savoury seasoning."],["Beans stew","Slow-cooked beans in a rich tomato sauce."],["Brochette beef","Char-grilled marinated beef skewers."],["Brochette goat","Tender goat skewers grilled over charcoal."],["Grilled tilapia","Whole tilapia grilled with herbs and lemon."],["Fried tilapia","Crispy fried tilapia served with fresh garnish."],["Chicken stew","Chicken simmered in a savoury vegetable sauce."],["Beef stew","Tender beef pieces in a rich gravy."],[" goat stew","Slow-cooked goat in a spiced sauce."],["Akabenz","Rwandan-style pan-fried pork with onions."],["Mixed African platter","A selection of African staples and sides."],["Cassava leaves with fish","Cassava leaves prepared with fish and spices."],["Sweet potato plate","Boiled sweet potatoes served with seasonal sides."],["Roasted plantain","Sweet plantain roasted until golden."],["Peanut stew","Creamy groundnut sauce with vegetables."],["Jollof rice","Seasoned rice cooked in tomato and pepper sauce."],["Pilau rice","Fragrant spiced rice with vegetables."],["Chicken curry","Chicken simmered in a mild aromatic curry."]]],
-["Grilled & barbecue","Freshly grilled meats and barbecue favourites",[
-["BBQ chicken quarter","Quarter chicken glazed with smoky barbecue sauce."],["BBQ chicken half","Half chicken grilled and brushed with house BBQ glaze."],["Whole grilled chicken","Whole chicken marinated and charcoal grilled."],["Grilled beef steak","Beef steak grilled to order."],["Pepper steak","Grilled steak finished with creamy pepper sauce."],["Grilled pork chops","Juicy pork chops with herbs and garlic."],["BBQ pork ribs","Slow-cooked ribs coated in barbecue glaze."],["Grilled goat ribs","Goat ribs grilled with a savoury spice rub."],["Lamb chops","Tender lamb chops grilled with rosemary."],["Grilled sausage plate","Assorted sausages served with a side."],["Chicken wings","Crispy wings tossed in house seasoning."],["Hot wings","Chicken wings coated in spicy sauce."],["Honey garlic wings","Wings glazed with honey and garlic."],["Mixed grill platter","A generous selection of grilled meats."],["Beef kebab","Marinated beef cubes grilled on skewers."],["Chicken kebab","Seasoned chicken pieces grilled on skewers."],["Grilled fish fillet","Fish fillet grilled with lemon and herbs."],["BBQ fish","Fresh fish finished with smoky barbecue seasoning."],["Grilled vegetables","Seasonal vegetables grilled with olive oil."],["Grilled mushroom plate","Mushrooms grilled with garlic and herbs."]]],
-["Burgers & sandwiches","Burgers, wraps and freshly prepared sandwiches",[
-["Classic beef burger","Beef patty with lettuce, tomato and house sauce."],["Cheese burger","Beef burger topped with melted cheese."],["Double beef burger","Two beef patties with fresh toppings."],["Chicken burger","Grilled chicken breast in a toasted bun."],["Crispy chicken burger","Crispy chicken with lettuce and creamy sauce."],["Veggie burger","Vegetable patty with fresh salad."],["BBQ burger","Beef patty with smoky barbecue sauce."],["Mushroom Swiss burger","Beef patty with mushrooms and Swiss-style cheese."],["Fish burger","Crispy fish fillet with tangy sauce."],["Club sandwich","Triple-layer sandwich with chicken and vegetables."],["Chicken sandwich","Chicken breast with lettuce and tomato."],["Beef sandwich","Sliced beef with caramelised onions."],["Tuna sandwich","Tuna filling with crisp vegetables."],["Egg sandwich","Egg and salad in soft toasted bread."],["Vegetable sandwich","Fresh seasonal vegetables and house spread."],["Chicken wrap","Grilled chicken and salad wrapped in flatbread."],["Beef wrap","Seasoned beef strips with fresh vegetables."],["Falafel wrap","Falafel, salad and creamy sesame sauce."],["Shawarma chicken","Spiced chicken shawarma with garlic sauce."],["Shawarma beef","Beef shawarma with crisp salad."]]],
-["Pizza & pasta","Oven-baked pizzas and comforting pasta dishes",[
-["Margherita pizza","Tomato, mozzarella and fresh basil."],["Pepperoni pizza","Mozzarella topped with pepperoni."],["BBQ chicken pizza","Chicken, barbecue sauce and mozzarella."],["Hawaiian pizza","Ham, pineapple and mozzarella."],["Vegetarian pizza","Seasonal vegetables, tomato and cheese."],["Four cheese pizza","A rich blend of four cheeses."],["Beef supreme pizza","Beef, peppers, onions and mozzarella."],["Seafood pizza","Seafood topping with tomato and cheese."],["Mushroom pizza","Mushrooms, herbs and mozzarella."],["Mixed meat pizza","A hearty combination of meat toppings."],["Chicken Alfredo","Pasta with creamy parmesan chicken sauce."],["Spaghetti bolognese","Spaghetti with slow-cooked beef sauce."],["Spaghetti napolitana","Spaghetti with tomato and basil sauce."],["Penne arrabbiata","Penne pasta in a spicy tomato sauce."],["Penne Alfredo","Penne in a creamy parmesan sauce."],["Lasagna","Oven-baked pasta layered with savoury sauce."],["Macaroni cheese","Macaroni baked in creamy cheese sauce."],["Seafood pasta","Pasta tossed with seafood and garlic."],["Vegetable pasta","Pasta with seasonal vegetables."],["Chicken pesto pasta","Pasta with basil pesto and chicken."]]],
-["Starters & sides","Small plates, salads, soups and side dishes",[
-["French fries","Golden crispy potato fries."],["Sweet potato fries","Crispy sweet potato strips."],["Potato wedges","Seasoned potato wedges baked until golden."],["Onion rings","Crispy battered onion rings."],["Chicken nuggets","Golden chicken bites with dipping sauce."],["Mozzarella sticks","Fried mozzarella with tomato dip."],["Samosa","Crisp pastry filled with savoury filling."],["Vegetable spring rolls","Crispy rolls filled with vegetables."],["Beef spring rolls","Crispy rolls with seasoned beef."],["Garden salad","Fresh lettuce, tomato, cucumber and dressing."],["Greek salad","Tomato, cucumber, olives and feta-style cheese."],["Chicken Caesar salad","Chicken, lettuce and creamy Caesar dressing."],["Avocado salad","Ripe avocado with fresh seasonal vegetables."],["Tomato soup","Smooth tomato soup with herbs."],["Pumpkin soup","Creamy pumpkin soup with warming spices."],["Mushroom soup","Creamy mushroom soup."],["Chicken soup","Comforting chicken and vegetable soup."],["Garlic bread","Toasted bread with garlic butter."],["Steamed vegetables","Seasonal vegetables lightly steamed."],["Coleslaw","Fresh shredded cabbage and carrot salad."]]],
-["Coffee & hot drinks","Espresso drinks, tea and warming beverages",[
-["Espresso","A short, concentrated coffee shot."],["Double espresso","Two shots of rich espresso."],["Americano","Espresso topped with hot water."],["Cappuccino","Espresso with steamed milk and foam."],["Café latte","Espresso blended with steamed milk."],["Flat white","Velvety steamed milk over espresso."],["Macchiato","Espresso marked with a little milk foam."],["Mocha","Coffee with chocolate and steamed milk."],["Iced coffee","Chilled coffee served over ice."],["Caramel latte","Latte flavoured with caramel."],["Vanilla latte","Espresso and steamed milk with vanilla."],["Hot chocolate","Rich chocolate blended with hot milk."],["Classic black tea","Freshly brewed black tea."],["African spiced tea","Black tea infused with warming spices."],["Ginger tea","Ginger infusion served hot."],["Lemon tea","Hot tea with fresh lemon."],["Green tea","Lightly brewed green tea."],["Chamomile tea","Soothing chamomile herbal infusion."],["Chai latte","Spiced tea blended with steamed milk."],["Rwandan coffee pot","Locally sourced coffee brewed and served hot."]]],
-["Juices & soft drinks","Fresh juices, smoothies, sodas and water",[
-["Fresh orange juice","Freshly squeezed orange juice."],["Iced hibiscus tea","Chilled ruby-red hibiscus tea with citrus."],["Cucumber mint lemonade","Fresh lemonade infused with cucumber and mint."],["Pineapple ginger cooler","Fresh pineapple drink blended with ginger and lime."],["Fresh passion juice","Tangy juice made from passion fruit."],["Fresh pineapple juice","Fresh pineapple blended and strained."],["Fresh mango juice","Sweet mango juice made fresh."],["Fresh watermelon juice","Refreshing watermelon juice."],["Fresh lemon juice","Fresh lemon juice with a light sweetness."],["Avocado smoothie","Creamy avocado blended with milk."],["Mango smoothie","Mango blended into a chilled smoothie."],["Strawberry smoothie","Strawberries blended with yoghurt."],["Banana smoothie","Banana blended with milk."],["Tropical smoothie","A blend of tropical fruits."],["Mixed fruit juice","Fresh seasonal fruit juice blend."],["Lemon mint cooler","Lemon and mint served chilled."],["Iced tea","Chilled brewed tea."],["Cola","Chilled cola soft drink."],["Orange soda","Sparkling orange-flavoured soft drink."],["Lemon-lime soda","Refreshing lemon-lime soft drink."],["Ginger ale","Sparkling ginger-flavoured drink."],["Still water","Bottled still drinking water."],["Sparkling water","Chilled sparkling mineral water."]]],
-["Beer & cider","Beer and cider selections; serve responsibly",[
-["Local lager bottle","Chilled local lager beer, bottled."],["Premium lager bottle","Premium lager beer served chilled."],["Light lager bottle","Light-bodied lager beer."],["Dark beer bottle","Rich dark beer with roasted notes."],["Wheat beer bottle","Refreshing wheat beer."],["Pilsner bottle","Crisp pilsner-style beer."],["Stout bottle","Full-bodied stout beer."],["Craft pale ale","Hoppy pale ale with citrus notes."],["Craft IPA","India pale ale with bold hop character."],["Craft amber ale","Amber ale with toasted malt notes."],["Apple cider bottle","Chilled sparkling apple cider."],["Pear cider bottle","Refreshing pear cider."],["Non-alcoholic lager","Alcohol-free lager-style beverage."],["Beer bucket small","A small selection of bottled beers."],["Beer bucket large","A larger selection of bottled beers."],["Draft lager small","Small glass of chilled draft lager."],["Draft lager large","Large glass of chilled draft lager."],["Radler bottle","Refreshing beer blended with citrus."],["Ginger beer","Ginger-flavoured beer-style drink."],["Malt beverage","Chilled malt beverage."],["Heineken bottle","Chilled Heineken premium lager beer, served in a bottle."],["Heineken can","Chilled Heineken lager beer served in a can."],["Heineken 0.0","Alcohol-free Heineken-style malt beer, served chilled."],["Skol Lager bottle","Chilled Skol Lager beer served in a bottle."],["Skol Pulse bottle","Chilled Skol Pulse beer served in a bottle."],["Primus bottle","Chilled Primus lager beer, a popular Rwandan beer."],["Primus can","Chilled Primus lager beer served in a can."],["Mützig bottle","Chilled Mützig premium lager beer."],["Turbo King bottle","Chilled Turbo King strong lager beer."],["Amstel bottle","Chilled Amstel lager beer served in a bottle."],["Guinness stout bottle","Rich Guinness stout with roasted malt character."],["Stella Artois bottle","Chilled Stella Artois premium lager beer."],["Carlsberg bottle","Chilled Carlsberg lager beer."],["Tusker lager bottle","Chilled Tusker lager beer."],["Corona Extra bottle","Chilled Corona Extra pale lager beer."],["Budweiser bottle","Chilled Budweiser lager beer."],["Pilsner Urquell bottle","Crisp Czech-style Pilsner Urquell lager."],["Hoegaarden wheat beer","Refreshing Belgian-style wheat beer."],["Savanna dry cider","Chilled Savanna dry apple cider."],["Strongbow apple cider","Chilled sparkling Strongbow apple cider."]]],
-["Wine & cocktails","Wine pours and classic mixed drinks",[
-["House red wine glass","Glass of house red wine."],["House white wine glass","Glass of house white wine."],["Rosé wine glass","Glass of chilled rosé wine."],["Sparkling wine glass","Glass of sparkling wine."],["Red wine bottle","Bottle of house red wine."],["White wine bottle","Bottle of house white wine."],["Rosé wine bottle","Bottle of rosé wine."],["Sparkling wine bottle","Bottle of sparkling wine."],["Classic mojito","Mint, lime, soda and rum cocktail."],["Strawberry mojito","Strawberry, mint and lime cocktail."],["Margarita","Classic lime and tequila cocktail."],["Piña colada","Pineapple and coconut cream cocktail."],["Daiquiri","Rum and citrus cocktail."],["Whiskey sour","Whiskey shaken with citrus."],["Gin and tonic","Gin topped with tonic water."],["Screwdriver","Vodka mixed with orange juice."],["Long Island iced tea","Classic mixed spirit cocktail."],["Aperol spritz","Sparkling wine, aperitif and soda."],["Virgin mojito","Mint and lime cooler without alcohol."],["Tropical mocktail","Fresh tropical fruit mocktail."]]],
-["Desserts & bakery","Cakes, pastries, fruit and sweet treats",[
-["Chocolate cake slice","Moist chocolate cake with rich frosting."],["Vanilla cake slice","Soft vanilla sponge cake."],["Carrot cake slice","Spiced carrot cake with cream topping."],["Red velvet cake slice","Red velvet sponge with cream frosting."],["Cheesecake slice","Creamy cheesecake on a biscuit base."],["Brownie","Rich chocolate brownie."],["Chocolate muffin","Soft muffin with chocolate pieces."],["Blueberry muffin","Moist muffin with blueberries."],["Croissant","Flaky butter pastry."],["Pain au chocolat","Flaky pastry filled with chocolate."],["Cinnamon roll","Soft roll with cinnamon sugar."],["Doughnut","Glazed sweet doughnut."],["Apple pie slice","Baked apple pie with warm spices."],["Banana bread slice","Moist banana loaf slice."],["Fruit salad","Fresh seasonal fruit pieces."],["Vanilla ice cream","Scoop of vanilla ice cream."],["Chocolate ice cream","Scoop of chocolate ice cream."],["Strawberry ice cream","Scoop of strawberry ice cream."],["Mixed ice cream","Assorted scoops of ice cream."],["Pancakes","Fluffy pancakes served with syrup."]]]
+  {
+    "category": "BEERS",
+    "categoryDescription": "Chilled beer and cider selections served cold.",
+    "items": [
+      {
+        "name": "Guinness",
+        "price": 2500
+      },
+      {
+        "name": "Goldberg",
+        "price": 2500
+      },
+      {
+        "name": "Tusker",
+        "price": 2500
+      },
+      {
+        "name": "Heineken",
+        "price": 2500
+      },
+      {
+        "name": "Amstel",
+        "price": 2000
+      },
+      {
+        "name": "Virunga Mist",
+        "price": 2000
+      },
+      {
+        "name": "Skol",
+        "price": 2000
+      },
+      {
+        "name": "Leffe",
+        "price": 4000
+      },
+      {
+        "name": "Smirnoff Ice",
+        "price": 3000
+      },
+      {
+        "name": "Smirnoff",
+        "price": 4000
+      },
+      {
+        "name": "Milano Vodka",
+        "price": 4000
+      },
+      {
+        "name": "Savanna",
+        "price": 5000
+      },
+      {
+        "name": "Redbull",
+        "price": 4000
+      }
+    ]
+  },
+  {
+    "category": "SPIRITS",
+    "categoryDescription": "Premium whiskies and spirits, available by bottle or shot.",
+    "items": [
+      {
+        "name": "Chivas Regal 18 Years (Bottle)",
+        "price": 80000
+      },
+      {
+        "name": "Chivas Regal 18 Years (Shot)",
+        "price": 5000
+      },
+      {
+        "name": "Black Label (Bottle)",
+        "price": 90000
+      },
+      {
+        "name": "Black Label (Shot)",
+        "price": 4000
+      },
+      {
+        "name": "Jameson Irish Whiskey (Bottle)",
+        "price": 70000
+      },
+      {
+        "name": "Jameson Irish Whiskey (Shot)",
+        "price": 4000
+      },
+      {
+        "name": "Jameson Black Barrel (Bottle)",
+        "price": 100000
+      },
+      {
+        "name": "Jameson Black Barrel (Shot)",
+        "price": 5000
+      }
+    ]
+  },
+  {
+    "category": "VODKA",
+    "categoryDescription": "Vodka selections served by bottle or shot.",
+    "items": [
+      {
+        "name": "Absolute Vodka (Bottle)",
+        "price": 60000
+      },
+      {
+        "name": "Absolute Vodka (Shot)",
+        "price": 3000
+      }
+    ]
+  },
+  {
+    "category": "GIN",
+    "categoryDescription": "Gin selections served by bottle or shot.",
+    "items": [
+      {
+        "name": "Blue Boner (Bottle)",
+        "price": 35000
+      },
+      {
+        "name": "Blue Boner (Shot)",
+        "price": 3000
+      },
+      {
+        "name": "Beefeater (Bottle)",
+        "price": 60000
+      },
+      {
+        "name": "Beefeater (Shot)",
+        "price": 3000
+      },
+      {
+        "name": "Gordon's (Bottle)",
+        "price": 60000
+      },
+      {
+        "name": "Gordon's (Shot)",
+        "price": 3000
+      },
+      {
+        "name": "Gibson (Bottle)",
+        "price": 50000
+      },
+      {
+        "name": "Gibson (Shot)",
+        "price": 3000
+      }
+    ]
+  },
+  {
+    "category": "TEQUILA",
+    "categoryDescription": "Tequila selections served by bottle or shot.",
+    "items": [
+      {
+        "name": "Camino (Bottle)",
+        "price": 50000
+      },
+      {
+        "name": "Camino (Shot)",
+        "price": 3000
+      },
+      {
+        "name": "Olmeca Silver (Bottle)",
+        "price": 110000
+      },
+      {
+        "name": "Olmeca Silver (Shot)",
+        "price": 4000
+      }
+    ]
+  },
+  {
+    "category": "RUM",
+    "categoryDescription": "Rum selections served by bottle or shot.",
+    "items": [
+      {
+        "name": "Martini (Bottle)",
+        "price": 50000
+      },
+      {
+        "name": "Martini (Shot)",
+        "price": 3000
+      }
+    ]
+  },
+  {
+    "category": "LIQUOR",
+    "categoryDescription": "Liqueurs served by bottle or shot.",
+    "items": [
+      {
+        "name": "Malibu (Bottle)",
+        "price": 50000
+      },
+      {
+        "name": "Malibu (Shot)",
+        "price": 5000
+      },
+      {
+        "name": "Amarula (Bottle)",
+        "price": 60000
+      },
+      {
+        "name": "Amarula (Shot)",
+        "price": 5000
+      },
+      {
+        "name": "Espresso Bottega (Bottle)",
+        "price": 60000
+      },
+      {
+        "name": "Espresso Bottega (Shot)",
+        "price": 5000
+      }
+    ]
+  },
+  {
+    "category": "RED WINE",
+    "categoryDescription": "Red wine bottles selected for CapeTown guests.",
+    "items": [
+      {
+        "name": "Lamothe Parrot",
+        "price": 25000
+      },
+      {
+        "name": "Maison j.grandet",
+        "price": 25000
+      },
+      {
+        "name": "CH Valac",
+        "price": 25000
+      },
+      {
+        "name": "Monte rosso",
+        "price": 25000
+      },
+      {
+        "name": "Cellar Cask",
+        "price": 25000
+      },
+      {
+        "name": "Pinta Negra (Red)",
+        "price": 25000
+      }
+    ]
+  },
+  {
+    "category": "WHITE WINE",
+    "categoryDescription": "White wine selections.",
+    "items": [
+      {
+        "name": "Four Cousins",
+        "price": 25000
+      },
+      {
+        "name": "Pinta Negra (White)",
+        "price": 25000
+      }
+    ]
+  },
+  {
+    "category": "WINE BY GLASS",
+    "categoryDescription": "Wine served by the glass.",
+    "items": [
+      {
+        "name": "Drostdy (Glass)",
+        "price": 5000
+      },
+      {
+        "name": "Cellar cask (Glass)",
+        "price": 5000
+      }
+    ]
+  },
+  {
+    "category": "COFFEE",
+    "categoryDescription": "Freshly prepared espresso drinks and hot coffee.",
+    "items": [
+      {
+        "name": "Espresso",
+        "price": 2000
+      },
+      {
+        "name": "Americano",
+        "price": 3000
+      },
+      {
+        "name": "Latte",
+        "price": 5000
+      },
+      {
+        "name": "Cappuccino",
+        "price": 5000
+      },
+      {
+        "name": "Mocha",
+        "price": 6000
+      },
+      {
+        "name": "Hot Chocolate",
+        "price": 6000
+      },
+      {
+        "name": "Machiato",
+        "price": 3000
+      }
+    ]
+  },
+  {
+    "category": "TEA",
+    "categoryDescription": "Hot tea selections and warming infusions.",
+    "items": [
+      {
+        "name": "African Tea",
+        "price": 5000
+      },
+      {
+        "name": "English Tea",
+        "price": 3000
+      },
+      {
+        "name": "Hot Milk",
+        "price": 3000
+      },
+      {
+        "name": "Spice Tea",
+        "price": 5000
+      },
+      {
+        "name": "Jinger Tea",
+        "price": 3000
+      },
+      {
+        "name": "Black Tea",
+        "price": 3000
+      },
+      {
+        "name": "Lemon Tea",
+        "price": 3000
+      },
+      {
+        "name": "Green Tea",
+        "price": 3000
+      }
+    ]
+  },
+  {
+    "category": "SOFT DRINKS",
+    "categoryDescription": "Chilled soft drinks and bottled water.",
+    "items": [
+      {
+        "name": "Panache",
+        "price": 1500
+      },
+      {
+        "name": "Fanta",
+        "price": 1500
+      },
+      {
+        "name": "Fanta 50cl",
+        "price": 2000
+      },
+      {
+        "name": "Water",
+        "price": 1000
+      }
+    ]
+  },
+  {
+    "category": "FRESH JUICE",
+    "categoryDescription": "Freshly prepared fruit juices and refreshing blends.",
+    "items": [
+      {
+        "name": "Mango Juice",
+        "price": 5000
+      },
+      {
+        "name": "Passion Juice",
+        "price": 5000
+      },
+      {
+        "name": "Pineapple Juice",
+        "price": 5000
+      },
+      {
+        "name": "Watermelon Juice",
+        "price": 5000
+      },
+      {
+        "name": "Orange Juice",
+        "price": 5000
+      },
+      {
+        "name": "Mocktail Juice",
+        "price": 6000
+      },
+      {
+        "name": "Detox",
+        "price": 6000
+      }
+    ]
+  },
+  {
+    "category": "SMOOTHIES",
+    "categoryDescription": "Fresh fruit smoothies blended to order.",
+    "items": [
+      {
+        "name": "Passion Fruit Smoothies",
+        "price": 6000
+      },
+      {
+        "name": "Banana Smoothies",
+        "price": 6000
+      },
+      {
+        "name": "Mixed Fruit Smoothies",
+        "price": 8000
+      },
+      {
+        "name": "Mango Smoothies",
+        "price": 6000
+      }
+    ]
+  },
+  {
+    "category": "MILK SHAKES",
+    "categoryDescription": "Creamy chilled milkshakes.",
+    "items": [
+      {
+        "name": "Vanilla Milk Shake",
+        "price": 6000
+      },
+      {
+        "name": "Chocolate Milk Shake",
+        "price": 6000
+      },
+      {
+        "name": "Strawberry Milk Shake",
+        "price": 6000
+      }
+    ]
+  },
+  {
+    "category": "LIGHT BITES",
+    "categoryDescription": "Small plates and snacks, freshly prepared for sharing.",
+    "items": [
+      {
+        "name": "Vegetable samosa (3pcs)",
+        "price": 3000
+      },
+      {
+        "name": "Chicken spring roll (3pcs)",
+        "price": 8000
+      },
+      {
+        "name": "Fish Finger (4pcs)",
+        "price": 8000
+      },
+      {
+        "name": "Meatballs (3pcs)",
+        "price": 3000
+      },
+      {
+        "name": "Spicy chicken wings",
+        "price": 8000
+      },
+      {
+        "name": "Chicken lollipop",
+        "price": 7000
+      }
+    ]
+  },
+  {
+    "category": "CAPE TOWN GRILLS",
+    "categoryDescription": "Char-grilled favourites and CapeTown barbecue specialities.",
+    "items": [
+      {
+        "name": "Goat brouchette",
+        "price": 3000
+      },
+      {
+        "name": "Beef brouchette",
+        "price": 3000
+      },
+      {
+        "name": "Fish brouchette",
+        "price": 5000
+      },
+      {
+        "name": "Chicken brouchette",
+        "price": 4000
+      },
+      {
+        "name": "Zingaro brouchette",
+        "price": 3500
+      },
+      {
+        "name": "Nyamacoma Leg",
+        "price": 20000
+      },
+      {
+        "name": "Akabenzi",
+        "price": 6000
+      },
+      {
+        "name": "BBQ Grilled Combo",
+        "price": 30000
+      },
+      {
+        "name": "Grilled Chicken",
+        "price": 15000
+      }
+    ]
+  },
+  {
+    "category": "MAIN COURSE",
+    "categoryDescription": "Satisfying main dishes prepared fresh and served with complementary sides.",
+    "items": [
+      {
+        "name": "Beef stroganoff",
+        "price": 10000
+      },
+      {
+        "name": "Beef steak",
+        "price": 12000
+      },
+      {
+        "name": "Grilled chicken leg",
+        "price": 9000
+      },
+      {
+        "name": "Grilled chicken breast",
+        "price": 13000
+      },
+      {
+        "name": "Fish stroganoff",
+        "price": 12000
+      },
+      {
+        "name": "Grilled Tilapia",
+        "price": 25000
+      },
+      {
+        "name": "Fish fillet",
+        "price": 8000
+      },
+      {
+        "name": "Chicken curry",
+        "price": 10000
+      },
+      {
+        "name": "Chicken sauce & ugali",
+        "price": 7000
+      },
+      {
+        "name": "Beef sauce & ugali",
+        "price": 7000
+      },
+      {
+        "name": "Chicken Pilau",
+        "price": 5000
+      }
+    ]
+  },
+  {
+    "category": "STEW DISHES",
+    "categoryDescription": "Comforting slow-simmered stews.",
+    "items": [
+      {
+        "name": "Chicken stew",
+        "price": 10000
+      },
+      {
+        "name": "Beef stew",
+        "price": 10000
+      },
+      {
+        "name": "Fish stew",
+        "price": 10000
+      }
+    ]
+  },
+  {
+    "category": "CAPETOWN PLATA'S",
+    "categoryDescription": "CapeTown plated meals served with rice and pompsote.",
+    "items": [
+      {
+        "name": "Beef with 1/2 Rice and Pompsote",
+        "price": 15000
+      },
+      {
+        "name": "Beef with Rice and Pompsote",
+        "price": 25000
+      },
+      {
+        "name": "Fish with 1/2 Rice and Pompsote",
+        "price": 15000
+      },
+      {
+        "name": "Fish with Rice and Pompsote",
+        "price": 25000
+      },
+      {
+        "name": "Chicken with 1/2 Rice and Pompsote",
+        "price": 15000
+      },
+      {
+        "name": "Chicken with Rice and Pompsote",
+        "price": 25000
+      }
+    ]
+  },
+  {
+    "category": "BURGERS",
+    "categoryDescription": "Burgers served in a bun with fresh accompaniments.",
+    "items": [
+      {
+        "name": "Beef burger",
+        "price": 8000
+      },
+      {
+        "name": "Chicken burger",
+        "price": 7000
+      },
+      {
+        "name": "Vegetable burger",
+        "price": 5000
+      },
+      {
+        "name": "Cheese burger",
+        "price": 8000
+      }
+    ]
+  },
+  {
+    "category": "PIZZA",
+    "categoryDescription": "Oven-baked pizzas with classic toppings.",
+    "items": [
+      {
+        "name": "Margherita Pizza (Medium)",
+        "price": 10000
+      },
+      {
+        "name": "Margherita Pizza (Large)",
+        "price": 12000
+      },
+      {
+        "name": "Hawaiian Pizza (Medium)",
+        "price": 10000
+      },
+      {
+        "name": "Hawaiian Pizza (Large)",
+        "price": 12000
+      },
+      {
+        "name": "4season Pizza (Medium)",
+        "price": 12000
+      },
+      {
+        "name": "4season Pizza (Large)",
+        "price": 15000
+      },
+      {
+        "name": "Chicken Pizza (Medium)",
+        "price": 10000
+      },
+      {
+        "name": "Chicken Pizza (Large)",
+        "price": 12000
+      }
+    ]
+  },
+  {
+    "category": "SOUP",
+    "categoryDescription": "Warm soups prepared with selected ingredients.",
+    "items": [
+      {
+        "name": "Fish Soup",
+        "price": 7000
+      },
+      {
+        "name": "Noddle soup",
+        "price": 4000
+      },
+      {
+        "name": "Chicken soup",
+        "price": 6000
+      },
+      {
+        "name": "Beef Soup",
+        "price": 7000
+      },
+      {
+        "name": "Cream of mushroom soup",
+        "price": 5000
+      },
+      {
+        "name": "Chicken & Matooke Broth soup",
+        "price": 7000
+      }
+    ]
+  },
+  {
+    "category": "PASTA",
+    "categoryDescription": "Pasta dishes prepared with savoury sauces and fresh ingredients.",
+    "items": [
+      {
+        "name": "Spaghetti Bolognese",
+        "price": 8000
+      },
+      {
+        "name": "Alfredo pasta",
+        "price": 9000
+      },
+      {
+        "name": "Penne pasta",
+        "price": 9000
+      },
+      {
+        "name": "Fried Noodles",
+        "price": 7000
+      },
+      {
+        "name": "Chicken Noodles",
+        "price": 9000
+      }
+    ]
+  }
 ];
-const products = [];
-for (const [category,categoryDescription,items] of groups) items.forEach(([name,description],i)=>products.push({category,categoryDescription,name:name.trim(),description,price:[1500,2000,2500,3000,3500,4000,4500,5000,6000,7000,8000,9000,10000,12000,15000,18000,20000,25000,30000,35000][i % 20]}));
-module.exports = products;
+function describe(name, category) {
+ const n=name.replace(/\s*\([^)]*\)/g,'').trim();
+ const c=category.toLowerCase();
+ if (/coffee/.test(c)) return `${n} freshly prepared and served as a comforting hot beverage.`;
+ if (/tea/.test(c)) return `${n} brewed fresh and served warm for a soothing refreshment.`;
+ if (/juice|smoothies|milk shakes|soft drinks/.test(c)) return `${n} served chilled as a refreshing drink.`;
+ if (/wine|beer|spirits|vodka|gin|tequila|rum|liquor/.test(c)) return `${n} selected for the CapeTown drinks menu; served in the listed size.`;
+ if (/pizza/.test(c)) return `${n} oven-baked with a savoury topping and served hot.`;
+ if (/soup/.test(c)) return `${n} served hot as a comforting bowl, prepared with its signature ingredients.`;
+ if (/pasta/.test(c)) return `${n} cooked to order and finished with a savoury sauce.`;
+ if (/burger/.test(c)) return `${n} served in a bun with fresh accompaniments.`;
+ if (/grill/.test(c)) return `${n} seasoned and grilled for a smoky, savoury finish.`;
+ if (/stew/.test(c)) return `${n} gently simmered until tender in a rich savoury sauce.`;
+ if (/light bites/.test(c)) return `${n} freshly prepared as a tasty snack or sharing plate.`;
+ if (/plata/.test(c)) return `${n} served as a CapeTown plate with the listed rice and pompsote portion.`;
+ return `${n} freshly prepared and served hot with complementary flavours and accompaniments.`;
+}
+module.exports = groups.flatMap(group => group.items.map(item => ({
+ category: group.category,
+ categoryDescription: group.categoryDescription,
+ name: item.name,
+ price: item.price,
+ description: describe(item.name, group.category)
+})));
