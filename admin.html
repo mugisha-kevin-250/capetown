@@ -1859,11 +1859,11 @@ document.addEventListener('click',function(event){
           if(!(await showConfirmModal('Import all 25 CapeTown categories and the full product list, find unique Wikimedia Commons images, and publish products that receive a suitable licensed image? Products without a verified image will remain hidden.','Import catalogue')))return;
           button.disabled=true;status.textContent='Starting catalogue import…';
           try{
-            await apiFetch('/api/admin/menu/import-starter-catalogue',{method:'POST',body:JSON.stringify({})});
+            await apiFetch('/admin/menu/import-starter-catalogue',{method:'POST',body:JSON.stringify({})});
             let job;
             do{
               await new Promise(resolve=>setTimeout(resolve,5000));
-              job=await apiFetch('/api/admin/menu/import-starter-catalogue/status?_='+Date.now());
+              job=await apiFetch('/admin/menu/import-starter-catalogue/status?_='+Date.now());
               status.textContent='Finding unique HD photos: '+job.processed+'/'+job.total+' · published '+(job.published||0)+' · awaiting image '+(job.missing||0);
             }while(job.running);
             await renderMenuAdmin();
