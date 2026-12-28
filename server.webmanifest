@@ -1,0 +1,20 @@
+{
+  "id": "/server.html",
+  "name": "CapeTown Server Dashboard",
+  "short_name": "CapeTown Server",
+  "description": "Choose a server and prepare the CapeTown customer feedback iPad.",
+  "start_url": "/server.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10291f",
+  "theme_color": "#10291f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

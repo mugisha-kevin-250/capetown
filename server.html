@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10291f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CapeTown Device">
+<link rel="manifest" href="/server.webmanifest">
+<link rel="apple-touch-icon" href="/CapeTown.png">
+<link rel="icon" href="/icon.svg">
+<title>CapeTown · Restaurant Device</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1d14;--panel:#142f23;--panel2:#1b3b2b;--gold:#dfbd73;--cream:#fff9ed;--muted:#bdcabe;--line:#dfbd7345}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#315a40 0,transparent 55%),linear-gradient(145deg,#08170f,#143526 60%,#091810);color:var(--cream);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(14px,3vw,34px);display:grid;place-items:center}
+.app{width:min(960px,100%);min-height:min(760px,calc(100vh - 40px));border:1px solid var(--line);border-radius:30px;background:#10291feF;box-shadow:0 28px 90px #0007;overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(18px,4vw,34px);border-bottom:1px solid #fff2;gap:14px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.2em}.brand img{width:48px;height:48px;object-fit:contain}.brand small{display:block;font-size:9px;letter-spacing:.3em;color:var(--gold);margin-top:4px}.header-actions{display:flex;gap:10px;align-items:center}.link,.install{color:var(--gold);text-decoration:none;font-weight:750;font-size:.9rem}.install{border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#ffffff08;cursor:pointer}
+main{flex:1;padding:clamp(28px,6vw,62px);display:flex;flex-direction:column;justify-content:center}.eyebrow{color:var(--gold);font-size:.72rem;font-weight:850;letter-spacing:.24em}h1{font:600 clamp(2.2rem,5.2vw,4.1rem)/1.05 Georgia,serif;margin:14px 0 12px;max-width:700px} .intro{color:var(--muted);font-size:1rem;line-height:1.7;margin:0 0 30px;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:13px}.server{min-height:94px;border:1px solid #dfbd7355;border-radius:18px;background:linear-gradient(145deg,#1c422f,#122b20);color:var(--cream);display:flex;align-items:center;gap:14px;padding:18px;text-align:left;font:750 1.05rem system-ui,sans-serif;cursor:pointer;transition:transform .18s,border-color .18s,background .18s;box-shadow:0 12px 25px #0002}.server:hover,.server:focus-visible{transform:translateY(-3px);border-color:var(--gold);background:linear-gradient(145deg,#28543b,#173526);outline:2px solid #dfbd7370;outline-offset:2px}.avatar{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;background:#dfbd731c;color:var(--gold);font-size:1.15rem}.server-name{overflow-wrap:anywhere}.arrow{margin-left:auto;color:var(--gold);font-size:1.25rem}.state{min-height:26px;margin-top:18px;color:#f0c878;font-size:.9rem}.empty{border:1px dashed #dfbd7366;border-radius:18px;padding:24px;color:var(--muted);line-height:1.6}.retry{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:#ffffff0c;color:var(--cream);padding:10px 14px;font-weight:700;cursor:pointer}
+footer{padding:17px clamp(18px,4vw,34px);border-top:1px solid #fff2;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#aebdaf;font-size:.78rem}
+@media(max-width:560px){.app{min-height:calc(100dvh - 28px);border-radius:22px}header{padding:15px}.brand img{width:40px;height:40px}.link{display:none}main{padding:28px 19px}.server{min-height:82px}footer{padding:14px 18px}}
+</style>
+<style id="CapeTown-device-premium">
+:root{--device-green:#123f2c;--device-deep:#09291c;--device-gold:#d7b56d;--device-paper:#f5f8f1}
+body{position:relative;isolation:isolate;overflow-x:hidden;background:radial-gradient(ellipse at 50% 0%,#286345 0%,transparent 48%),radial-gradient(circle at 12% 82%,#1b5538 0%,transparent 34%),linear-gradient(145deg,#061c12 0%,#0d3523 52%,#071e14 100%)!important;color:#f8f5e9}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-image:radial-gradient(#d7b56d 1px,transparent 1px);background-size:30px 30px}
+#three-scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.56}
+.app{position:relative;z-index:1;isolation:isolate;width:min(1080px,100%);min-height:min(780px,calc(100vh - 40px));background:linear-gradient(145deg,rgba(10,43,28,.94),rgba(7,31,20,.96));border:1px solid rgba(215,181,109,.34);box-shadow:0 32px 100px rgba(0,0,0,.38);backdrop-filter:blur(16px)}
+header{border-bottom:1px solid #d7b56d35}.brand{color:#fff8e9}.brand small{color:var(--device-gold)}
+main{padding:clamp(30px,6vw,72px)}.eyebrow{color:var(--device-gold)}.intro{color:#c4d4c7}
+h1{color:#fff9eb!important;max-width:760px}
+.grid{perspective:1100px;gap:18px}
+.server{position:relative;isolation:isolate;overflow:hidden;min-height:124px;border:1px solid rgba(215,181,109,.34);border-radius:22px;background:linear-gradient(135deg,rgba(29,91,59,.98),rgba(10,48,31,.98));color:#fff9eb;box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.08);font-size:1rem;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.8,.2,1),box-shadow .42s,border-color .3s,filter .3s;animation:cardCycle 7s ease-in-out infinite;animation-delay:calc(var(--card-index,0)*-.55s)}
+.server::before{content:"";position:absolute;z-index:-1;left:0;top:12px;bottom:12px;width:5px;border-radius:0 8px 8px 0;background:linear-gradient(180deg,#f5d994,#b8893d,#f5d994);box-shadow:0 0 18px #d7b56d55}
+.server::after{content:"";position:absolute;z-index:-1;width:150px;height:150px;right:-65px;top:-80px;border:1px solid #e5c77c35;border-radius:50%;box-shadow:0 0 0 12px #e5c77c09,0 0 0 25px #e5c77c06;transition:transform .5s}
+.server:hover,.server:focus-visible{transform:translateY(-9px) rotateX(4deg) rotateY(-3deg) scale(1.025);border-color:#f0d28a;box-shadow:0 28px 48px rgba(0,0,0,.38),0 0 28px #d7b56d2b,inset 0 1px rgba(255,255,255,.13);filter:brightness(1.12);outline:2px solid #d7b56d70;outline-offset:3px;animation-play-state:paused}
+.server:hover::after{transform:scale(1.35) rotate(22deg)}
+.avatar{position:relative;width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#397b52,#123f2c 72%);border:1px solid #e5c77c99;color:#ffe7a8;font-size:1.65rem;box-shadow:0 8px 22px #03180f80,0 0 0 5px #d7b56d12}
+.avatar::after{content:"";position:absolute;inset:-7px;border:1px solid #d7b56d55;border-radius:50%;border-top-color:#f1d58c;animation:avatarOrbit 8s linear infinite}
+.server-name{display:grid;gap:6px;min-width:0}.server-name strong{font-size:1.05rem;letter-spacing:.01em;color:#fff9e9}.server-meta{font-size:.76rem;color:#c0d4c4;font-weight:600;letter-spacing:.02em}.server-stars{color:#f1ce7d;letter-spacing:1px;font-size:.88rem}.server-crown{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:auto;border-radius:10px;background:linear-gradient(145deg,#f8e7b7,#c99b4c);color:#61451b;box-shadow:0 5px 15px #0004;animation:crownFloat 2.8s ease-in-out infinite}
+.server .arrow{color:#f1ce7d;font-size:1.4rem}.install{color:#f5dda7;border-color:#d7b56d66;background:#ffffff0b}.state{color:#f1ce7d}
+.empty{border:1px dashed #d7b56d77;border-radius:18px;padding:24px;color:#d1dfd3;background:#ffffff08}.retry{border-color:#d7b56d66;background:#ffffff12;color:#fff8e9}
+footer{color:#b8cdbd;border-top-color:#d7b56d35}
+.float-icon{color:#e0bd73;opacity:.2}
+@keyframes avatarOrbit{to{transform:rotate(360deg)}}
+@keyframes cardCycle{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes crownFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@media(max-width:560px){.app{min-height:calc(100dvh - 28px)}.server{min-height:104px;padding:15px}.avatar{width:52px;height:52px;flex-basis:52px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="three-scene" aria-hidden="true"></canvas>
+<span class="float-icon one" aria-hidden="true">✦</span><span class="float-icon two" aria-hidden="true">✧</span><span class="float-icon three" aria-hidden="true">❋</span><span class="float-icon four" aria-hidden="true">✦</span>
+<div class="app">
+<header><div class="brand"><img src="/CapeTown.png" alt="CapeTown"><span>CapeTown<small>RESTAURANT</small></span></div><div class="header-actions"><button class="install" id="installBtn" type="button">Install app</button><a class="link" href="/admin.html">Admin portal ↗</a></div></header>
+<main>
+<div class="eyebrow">STAFF · GUEST EXPERIENCE</div>
+<h1>Who is serving this guest?</h1>
+<p class="intro">Tap your name, then hand the device to your guest. They can start their feedback immediately. Your name will be attached to their review automatically.</p>
+<section id="serverGrid" class="grid" aria-label="Active restaurant servers"><div class="empty">Loading team members…</div></section>
+<div id="state" class="state" role="status" aria-live="polite"></div>
+</main>
+<footer><span>CapeTown · WORK WITH CARE</span><span>Restaurant feedback device</span></footer>
+</div>
+<script src="/CapeTown-device-sdk.js"></script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.getElementById('three-scene');
+try{
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,100);
+ camera.position.z=13;
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+ renderer.setSize(innerWidth,innerHeight);
+ const group=new THREE.Group();scene.add(group);
+ const gold=new THREE.MeshBasicMaterial({color:0xd7b56d,transparent:true,opacity:.34,wireframe:true});
+ const green=new THREE.MeshBasicMaterial({color:0x74b88a,transparent:true,opacity:.16,wireframe:true});
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(4.5,.012,8,140),gold);ring.rotation.x=.8;ring.rotation.y=.25;group.add(ring);
+ const ring2=new THREE.Mesh(new THREE.TorusGeometry(5.8,.009,8,160),green);ring2.rotation.x=1.25;ring2.rotation.y=-.4;group.add(ring2);
+ for(let i=0;i<18;i++){
+  const stick=new THREE.Mesh(new THREE.CylinderGeometry(.012,.025,THREE.MathUtils.randFloat(1.2,3.1),7),i%2?gold:green);
+  const a=i/18*Math.PI*2;stick.position.set(Math.cos(a)*THREE.MathUtils.randFloat(4.8,6.4),Math.sin(a)*THREE.MathUtils.randFloat(3.1,4.8),THREE.MathUtils.randFloat(-1,1));stick.rotation.z=a;group.add(stick);
+ }
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function animate(){if(!reduced){group.rotation.z+=.0007;group.rotation.y=Math.sin(performance.now()*.00015)*.08;}renderer.render(scene,camera);if(!reduced)requestAnimationFrame(animate);}
+ animate();
+ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+}catch(error){console.warn('CapeTown decorative 3D scene unavailable:',error);}
+</script>
+<script>
+const grid=document.getElementById('serverGrid');
+const state=document.getElementById('state');
+const installButton=document.getElementById('installBtn');
+const device=CapeTownDeviceSDK.create({apiBase:'/api'});
+const SERVER_EMOJIS=['👨‍🍳','👩‍🍳','🧑‍🍳','🦁','🐯','🐼','🦊','🐻','🐨','🐸','🐵','🐧','🦉','🦋','🐬','🦄','🐢','🦒','🐝','🦜','🐙','🦓','🐮','🐰','🐱','🐶','🐺','🦚','🐳','🦩'];
+function assignUniqueServerEmojis(servers){
+ const ordered=[...servers].sort((a,b)=>String(a.id||a.name).localeCompare(String(b.id||b.name)));
+ const assigned=new Map();
+ ordered.forEach((server,index)=>{
+  const emoji=SERVER_EMOJIS[index%SERVER_EMOJIS.length];
+  const suffix=index>=SERVER_EMOJIS.length?' '+(Math.floor(index/SERVER_EMOJIS.length)+1):'';
+  assigned.set(String(server.id||server.name),emoji+suffix);
+ });
+ return assigned;
+}
+async function loadTeam(){
+ grid.innerHTML='<div class="empty">Loading team members…</div>';state.textContent='';
+ try{
+  const servers=await device.getActiveServers();
+  grid.replaceChildren();
+  if(!servers.length){grid.innerHTML='<div class="empty">No active servers are available. Please ask the restaurant manager to add or activate staff members in the admin portal.</div>';return;}
+  const serverEmojis=assignUniqueServerEmojis(servers);
+  servers.forEach(server=>{
+   const button=document.createElement('button');button.type='button';button.className='server';button.style.setProperty('--card-index',String([...servers].indexOf(server)%8));
+   const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=serverEmojis.get(String(server.id||server.name))||'🍽️';
+   avatar.setAttribute('aria-label','Server emoji');
+   const name=document.createElement('span');name.className='server-name';
+   const nameText=document.createElement('strong');nameText.textContent=server.name||'Restaurant server';name.append(nameText);
+   const rating=Number(server.avgRating||0), reviews=Number(server.reviewCount||0);
+   const stars=document.createElement('span');stars.className='server-stars';
+   stars.textContent=rating>0?'★'.repeat(Math.max(0,Math.min(5,Math.round(rating))))+'☆'.repeat(Math.max(0,5-Math.round(rating)))+' '+rating.toFixed(1):'New team member';
+   name.append(stars);
+   if(reviews>0){const meta=document.createElement('small');meta.className='server-meta';meta.textContent=reviews+' customer rating'+(reviews===1?'':'s');name.append(meta);}
+   const crown=rating>=4.7&&reviews>=3?document.createElement('span'):null;
+   if(crown){crown.className='server-crown';crown.textContent='♛';crown.title='Top-rated server';crown.setAttribute('aria-label','Top-rated server');}
+   const arrow=document.createElement('span');arrow.className='arrow';arrow.textContent='→';
+   button.append(avatar,name);if(crown)button.append(crown);button.append(arrow);
+   button.addEventListener('click',()=>{
+    button.disabled=true;state.textContent='Preparing the customer feedback screen…';
+    device.prepareCustomerSession({serverId:server.id});
+   });
+   grid.appendChild(button);
+  });
+ }catch(error){
+  grid.innerHTML='<div class="empty">CapeTown could not load the team list. Check the internet connection and try again.<br><button class="retry" id="retryBtn" type="button">Try again</button></div>';
+  document.getElementById('retryBtn').addEventListener('click',loadTeam);
+  state.textContent=error.message||'Connection unavailable.';
+ }
+}
+device.registerServiceWorker();
+device.onInstallAvailable(()=>{installButton.hidden=false;});
+installButton.addEventListener('click',async()=>{
+ const result=await device.install();
+ if(result==='installed'){installButton.hidden=true;state.textContent='CapeTown is installed on this device.';}
+ else if(result==='ios-help'){state.textContent='To install on iPad or iPhone: open this page in Safari, tap Share, then Add to Home Screen.';}
+ else if(result==='unavailable'){state.textContent='In Chrome or Edge, open the browser menu and choose Install CapeTown or Add to Home Screen.';}
+});
+if(device.isInstalled())installButton.hidden=true;
+loadTeam();
+</script>
+</body>
+</html>

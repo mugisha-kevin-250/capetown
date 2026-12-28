@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CapeTown - Admin Dashboard</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #a86143;
+            --primary-dark: #8f4f36;
+            --primary-light: #d69a78;
+            --gray-50: #f8f9fa;
+            --gray-100: #f1f3f5;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #868e96;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.16);
+            --radius: 16px;
+            --radius-sm: 8px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #f7f2ea 0%, #eadfd3 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .CapeTown-qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:22px}.CapeTown-qr-card{background:#fff;border:1px solid #eadfd5;border-radius:18px;padding:16px;text-align:center;box-shadow:0 8px 24px rgba(50,35,20,.06);break-inside:avoid}.CapeTown-qr-card img{width:160px;height:160px;max-width:100%;object-fit:contain}.CapeTown-qr-card strong{display:block;color:#6e422f;font-size:1.05rem;margin:8px}.CapeTown-qr-card a{font-size:.75rem;color:#8c654d;overflow-wrap:anywhere}.CapeTown-qr-card .qr-logo{height:22px;object-fit:contain;margin:4px auto}@media print{body *{visibility:hidden!important}#qrGrid,#qrGrid *{visibility:visible!important}#qrGrid{position:absolute;left:0;top:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.CapeTown-qr-card{box-shadow:none;border:1px solid #bbb}}
+        .admin-page {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .admin-sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 20px;
+        }
+
+        .admin-sidebar .page-header {
+            margin-bottom: 20px;
+        }
+
+        .admin-sidebar .page-header h1 {
+            font-size: 1.4rem;
+        }
+
+        .admin-sidebar .logout-btn {
+            width: 100%;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .admin-sidebar .tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .admin-sidebar .tabs button {
+            background: white;
+            border: 1px solid var(--gray-200);
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: 0.1s;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .admin-sidebar .tabs button.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.25);
+        }
+
+        .admin-sidebar .tabs button:hover {
+            background: var(--gray-100);
+            color: var(--gray-800);
+        }
+
+        .admin-sidebar .tabs button.active:hover {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        .admin-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .page-header h1 .logo {
+            color: var(--primary);
+        }
+
+        .logout-btn {
+            background: var(--gray-100);
+            border: 2px solid var(--gray-300);
+            color: var(--gray-700);
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 12px;
+        }
+
+        .tabs button {
+            background: transparent;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        .tabs button.active {
+            background: #eef2ff;
+            color: var(--primary);
+        }
+
+        .tabs button:hover {
+            background: #f1f4f9;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-item strong {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-item .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Tables */
+        .table-wrapper {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge {
+            background: #eef2ff;
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-sm {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 4px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.1s;
+        }
+
+        .btn-sm:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-sm.danger {
+            background: #ef4444;
+        }
+
+        .btn-sm.danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-sm.success {
+            background: #22c55e;
+        }
+
+        .btn-sm.success:hover {
+            background: #16a34a;
+        }
+
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-add:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* Recent feedback card */
+        .recent-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .recent-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 12px;
+        }
+
+        .recent-list {
+            list-style: none;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .recent-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .recent-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: 100%;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            background: var(--gray-900);
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-error {
+            background: #e17055;
+        }
+
+        .toast-success {
+            background: #00b894;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Confirm Modal */
+        .confirm-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        .confirm-modal-overlay.active {
+            display: flex;
+        }
+        .confirm-modal {
+            background: white;
+            padding: 28px 32px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+        }
+        .confirm-modal p {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 20px;
+        }
+        .confirm-modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        @media (max-width: 600px) {
+            .admin-page { padding: 0 10px; }
+            .page-header { flex-direction: column; gap: 12px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .stat-item .value { font-size: 1.5rem; }
+            th, td { padding: 8px 12px; font-size: 0.8rem; }
+        }
+
+        /* Chatbot Styles */
+        .chatbot-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(108, 92, 231, 0.4);
+            transition: all 0.3s ease;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chatbot-fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(108, 92, 231, 0.5);
+        }
+        .chatbot-fab.open {
+            transform: rotate(45deg);
+        }
+
+        .chatbot-panel {
+            position: fixed;
+            bottom: 96px;
+            right: 24px;
+            width: 380px;
+            max-height: 560px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+            z-index: 9998;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--gray-200);
+        }
+        .chatbot-panel.open {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chatbot-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chatbot-header .close-chatbot {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .chatbot-header .close-chatbot:hover {
+            background: rgba(255,255,255,0.35);
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            max-height: 320px;
+            min-height: 200px;
+            background: #fafbff;
+        }
+        .chatbot-message {
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chatbot-message.bot {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-bottom-left-radius: 4px;
+            align-self: flex-start;
+            margin-right: auto;
+        }
+        .chatbot-message.user {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+            margin-left: auto;
+        }
+
+        .chatbot-actions {
+            padding: 12px 16px;
+            border-top: 1px solid var(--gray-200);
+            background: white;
+            max-height: 140px;
+            overflow-y: auto;
+        }
+        .chatbot-actions-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .chatbot-chip {
+            display: inline-block;
+            padding: 6px 14px;
+            margin: 4px 4px;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .chatbot-chip:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+        .chatbot-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .chatbot-status {
+            padding: 6px 16px;
+            background: #f8fafc;
+            border-top: 1px solid var(--gray-200);
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chatbot-status .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            margin-right: 4px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .chatbot-stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .chatbot-stat-item {
+            background: var(--gray-50);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .chatbot-stat-item strong {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+        }
+        .chatbot-stat-item span {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .chatbot-list {
+            list-style: none;
+            padding: 0;
+            margin: 8px 0;
+        }
+        .chatbot-list li {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .chatbot-list li:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px) {
+            .admin-page {
+                flex-direction: column;
+            }
+            .admin-sidebar {
+                width: 100%;
+                position: static;
+            }
+            .admin-sidebar .tabs {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+            .admin-sidebar .tabs button {
+                text-align: center;
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        #loginOverlay{background:radial-gradient(circle at 18% 15%,rgba(192,147,91,.22),transparent 30%),linear-gradient(135deg,#10291f,#183d2e 52%,#0b1c16);padding:28px;overflow:auto}
+        #CapeTownThreeScene{display:block!important;position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.75}
+        .login-layout{position:relative;z-index:1;width:min(1100px,100%);display:grid;grid-template-columns:1.05fr .85fr;gap:30px;align-items:center}
+        .login-about{color:#fff;padding:34px 18px}.login-about-brand{display:flex;align-items:center;gap:12px;font-size:1.2rem;font-weight:800;letter-spacing:.22em;margin-bottom:46px}
+        .login-about-brand img{width:54px;height:54px;object-fit:contain;border-radius:50%}.login-eyebrow,.CapeTown-section-kicker{font-size:.72rem;letter-spacing:.18em;font-weight:800;color:#c9a66d}
+        .login-about h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.08;max-width:600px;margin:16px 0}.login-about>p{max-width:520px;color:#d0ddd5;font-size:1.05rem;line-height:1.7;margin-bottom:28px}
+        .login-feature{display:flex;gap:14px;align-items:center;margin:17px 0;color:#f6f3ec}.login-feature>i{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#d5b477}
+        .login-feature span{display:grid;gap:3px}.login-feature small{color:#b9c9c0}
+        .login-card{max-width:440px;justify-self:end;background:rgba(255,252,247,.97);border:1px solid rgba(255,255,255,.55);box-shadow:0 30px 90px rgba(0,0,0,.3);border-radius:28px;padding:42px 36px}
+        .login-card::before{background:linear-gradient(90deg,#1d5b42,#c9a66d,#1d5b42)}.login-logo{background:linear-gradient(135deg,#173e2e,#28684b);border-radius:50%;box-shadow:0 8px 24px rgba(30,78,56,.24)}
+        .login-card input:focus{border-color:#276548;box-shadow:0 0 0 4px rgba(39,101,72,.12)}.login-card button{background:linear-gradient(135deg,#246047,#123c2e);box-shadow:0 8px 20px rgba(25,73,51,.24)}
+        .CapeTown-search-label,.CapeTown-message-form label{display:grid;gap:7px;font-weight:700;color:#314438}
+        .CapeTown-search-label input,.CapeTown-message-form input,.CapeTown-message-form select,.CapeTown-message-form textarea{width:100%;padding:12px 14px;border:1px solid #d9e1da;border-radius:12px;background:#fff;color:#24382d;font:inherit}
+        .CapeTown-message-form{display:grid;gap:14px;max-width:760px}.CapeTown-customer-picker{display:grid;gap:12px;padding:15px;background:#f6f8f4;border:1px solid #e0e8df;border-radius:16px}.CapeTown-customer-picker[hidden]{display:none}
+        .CapeTown-customer-picker p,.CapeTown-security-card>p{color:#738076;font-size:.9rem}.CapeTown-message-confirm{display:flex!important;align-items:flex-start;gap:10px;font-weight:500!important;font-size:.9rem}.CapeTown-message-confirm input{width:18px!important;margin-top:3px}
+        .CapeTown-call-link{display:inline-flex;align-items:center;gap:6px;color:#216044;font-weight:700;text-decoration:none}
+        .CapeTown-common-qr{text-align:center}.CapeTown-common-qr>p{max-width:650px;margin:10px auto 22px;color:#69776d;line-height:1.6}
+        .CapeTown-common-qr-card{width:min(350px,100%);margin:0 auto;padding:22px;display:grid;justify-items:center;gap:12px;border:1px solid #e5e5dc;border-radius:24px;background:#fffdf8;box-shadow:0 18px 45px rgba(31,58,43,.1)}
+        .CapeTown-common-qr-logo{width:60px;height:60px;object-fit:contain;border-radius:50%}.CapeTown-common-qr-image img{display:block;width:min(250px,60vw);height:auto}
+        .CapeTown-common-qr-card strong{font-size:.78rem;letter-spacing:.1em;color:#284c39}.CapeTown-common-qr-card a{color:#286748;overflow-wrap:anywhere}
+        .CapeTown-qr-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px}.CapeTown-qr-note{font-size:.9rem}
+        @media(max-width:760px){#loginOverlay{padding:16px}.login-layout{grid-template-columns:1fr;gap:18px}.login-about{padding:12px 8px}.login-about-brand{margin-bottom:18px}.login-about h1{font-size:2rem}.login-about>p{font-size:.95rem;margin-bottom:16px}.login-feature{display:none}.login-card{justify-self:stretch;max-width:none;padding:30px 22px}}
+        @media print{body *{visibility:hidden!important}.CapeTown-common-qr-card,.CapeTown-common-qr-card *{visibility:visible!important}.CapeTown-common-qr-card{position:absolute;left:50%;top:40px;transform:translateX(-50%);box-shadow:none}}
+        @media (max-width: 480px) {
+            .chatbot-panel {
+                width: calc(100vw - 48px);
+                right: 24px;
+                bottom: 96px;
+                max-height: 480px;
+            }
+        }
+    
+        /* CapeTown modern restaurant dashboard refresh */
+        :root {
+            --primary: #1d5945;
+            --primary-dark: #123f32;
+            --primary-light: #d58a62;
+            --gray-50: #fffaf3;
+            --gray-100: #f6f0e7;
+            --gray-200: #e9dfd1;
+            --gray-300: #d8c9b7;
+            --gray-400: #b9aa98;
+            --gray-500: #8c8174;
+            --gray-600: #6e665c;
+            --gray-700: #49443d;
+            --gray-800: #292c27;
+            --gray-900: #19221d;
+            --shadow-lg: 0 22px 60px rgba(29, 54, 42, .16);
+        }
+        body {
+            position: relative;
+            isolation: isolate;
+            overflow-x: hidden;
+            padding: clamp(12px, 2.5vw, 32px);
+            background:
+              radial-gradient(ellipse at 12% 4%, rgba(214,154,91,.20), transparent 34%),
+              radial-gradient(ellipse at 92% 88%, rgba(29,89,69,.14), transparent 38%),
+              linear-gradient(145deg,#fffaf3 0%,#f1e8dc 52%,#f7f3eb 100%);
+            color: #242b25;
+        }
+        #CapeTownThreeScene {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            z-index: -1; pointer-events: none; opacity: .68;
+        }
+        .admin-page { max-width: 1480px; gap: clamp(18px,2.4vw,34px); align-items: stretch; }
+        .admin-sidebar {
+            width: 258px; padding: 20px; border: 1px solid rgba(255,255,255,.82);
+            border-radius: 24px; background: rgba(255,252,246,.84);
+            box-shadow: 0 18px 55px rgba(50,54,43,.09);
+            backdrop-filter: blur(18px); top: 18px; max-height: calc(100vh - 36px);
+            overflow-y: auto;
+        }
+        .admin-sidebar .page-header { display:grid; gap:16px; margin-bottom:22px; }
+        .admin-sidebar .page-header h1 { font-size:1.55rem; letter-spacing:-.04em; }
+        .admin-sidebar .logout-btn { margin:0; border:1px solid #dfd5c8; background:#f4eee5; color:#3b4b40; }
+        .admin-sidebar .tabs { gap:7px; }
+        .admin-sidebar .tabs button {
+            padding:12px 14px; border:1px solid transparent; border-radius:13px;
+            background:transparent; color:#686c62; font-size:.91rem; font-weight:650;
+        }
+        .admin-sidebar .tabs button:hover { background:#f2eadf; color:#234b3a; }
+        .admin-sidebar .tabs button.active {
+            background:linear-gradient(120deg,#1d5945,#2c7658); color:#fff;
+            border-color:transparent; box-shadow:0 8px 20px rgba(29,89,69,.2);
+        }
+        .admin-main { min-width:0; padding:clamp(14px,2.3vw,30px); border:1px solid rgba(255,255,255,.8);
+            border-radius:26px; background:rgba(255,252,247,.88); box-shadow:0 20px 65px rgba(48,54,43,.10);
+            backdrop-filter:blur(16px); }
+        .stats-grid { gap:14px; }
+        .stat-item,.recent-card,.table-wrapper {
+            border:1px solid #eee4d7; border-radius:18px; background:rgba(255,255,255,.92);
+            box-shadow:0 8px 24px rgba(57,50,39,.045);
+        }
+        .stat-item { padding:22px 18px; text-align:left; position:relative; overflow:hidden; }
+        .stat-item:after { content:""; position:absolute; width:72px; height:72px; right:-24px; top:-24px;
+            border-radius:50%; background:rgba(213,138,98,.12); }
+        .stat-item strong { color:#77766b; font-size:.76rem; }
+        .stat-item .value { color:#1d5945; font-size:clamp(1.65rem,2.4vw,2.25rem); letter-spacing:-.04em; }
+        .recent-card { padding:clamp(16px,2vw,24px); }
+        .recent-card h3 { color:#263c30; font-size:1.15rem; }
+        .table-wrapper { overflow-x:auto; }
+        table { min-width:620px; }
+        th { background:#f6f0e7; color:#526254; }
+        th,td { border-bottom-color:#efe7dc; padding:14px 16px; }
+        .btn-add,.btn-sm { background:linear-gradient(120deg,#1d5945,#2c7658); }
+        .btn-add:hover,.btn-sm:hover { background:#123f32; }
+        .badge { background:#edf3e9; color:#1d5945; }
+        input,textarea,select { accent-color:#1d5945; }
+        .toast-success { background:#1d5945; }
+        .confirm-modal { border:1px solid #eee4d7; }
+        .chatbot-fab,.chatbot-header { background:linear-gradient(135deg,#1d5945,#c47754); }
+        @media(max-width:768px) {
+            .admin-sidebar { max-height:none; padding:15px; border-radius:18px; }
+            .admin-sidebar .page-header { display:flex; flex-direction:row; justify-content:space-between; }
+            .admin-main { width:100%; padding:14px; border-radius:18px; }
+            .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        }
+        @media(max-width:440px) {
+            .stats-grid { grid-template-columns:1fr 1fr; gap:9px; }
+            .stat-item { padding:15px 12px; }
+            .stat-item .value { font-size:1.45rem; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; }
+            #CapeTownThreeScene { display:none; }
+        }
+
+        /* Keep the product image URL field compact without changing other form controls. */
+        #menuProductForm label:has(#menuProductImage) {
+          max-width: 560px;
+        }
+        #menuProductForm #menuProductImage {
+          display: block;
+          width: 100%;
+          max-width: 560px;
+          min-height: 38px;
+          height: 38px;
+          padding: 8px 11px;
+          font-size: .88rem;
+          line-height: 1.2;
+          box-sizing: border-box;
+        }
+
+        /* Wikimedia Commons product image finder */
+        .wiki-image-tools{border:1px solid #e8ded3;background:#fffaf5;border-radius:14px;padding:14px;margin:10px 0 16px}
+        .wiki-image-tools p{font-size:.85rem;color:#6b625b;margin:0 0 10px}
+        .wiki-image-search-row{display:flex;gap:8px;flex-wrap:wrap}
+        .wiki-image-search-row input{flex:1;min-width:180px}
+        .wiki-image-search-row button{white-space:nowrap}
+        .wiki-image-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:14px}
+        .wiki-image-result{background:#fff;border:1px solid #e8ded3;border-radius:12px;padding:9px;min-width:0}
+        .wiki-image-result img{width:100%;height:112px;object-fit:cover;border-radius:8px;background:#f1eee9}
+        .wiki-image-result small{display:block;color:#62584f;font-size:.72rem;line-height:1.35;margin:7px 0;overflow-wrap:anywhere}
+        .wiki-image-result button{width:100%;border:0;border-radius:20px;padding:7px 9px;background:var(--primary);color:white;font-weight:600;cursor:pointer}
+        .wiki-image-status{font-size:.82rem;color:#62584f;margin-top:9px}
+        .wiki-image-preview{display:none;max-width:180px;max-height:120px;object-fit:contain;border:1px solid #e8ded3;border-radius:10px;margin-top:8px;background:#fff}
+        .wiki-image-preview.visible{display:block}
+
+    </style>
+    <style>
+        #loginOverlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            padding: 16px;
+        }
+        #loginOverlay.hidden {
+            display: none;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px 32px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(108, 92, 231, 0.1);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #6c5ce7, #a29bfe, #6c5ce7);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .login-logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(108, 92, 231, 0.35);
+        }
+        .login-card h2 {
+            margin-bottom: 6px;
+            color: #212529;
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .login-card p {
+            color: #868e96;
+            margin-bottom: 28px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .login-card .input-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .login-card label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #495057;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .login-card input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.2s;
+            background: #f8f9fa;
+            color: #212529;
+            box-sizing: border-box;
+        }
+        .login-card input:focus {
+            outline: none;
+            border-color: #6c5ce7;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+        }
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6c5ce7, #5a4bd1);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+            margin-top: 8px;
+            box-shadow: 0 4px 14px rgba(108, 92, 231, 0.4);
+        }
+        .login-card button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.5);
+        }
+        .login-card button:active {
+            transform: translateY(0);
+        }
+        .login-card button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .login-error {
+            color: #e17055;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            min-height: 20px;
+            font-weight: 500;
+        }
+        .login-footer {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #adb5bd;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 32px 20px;
+                border-radius: 20px;
+            }
+            .login-logo {
+                width: 56px;
+                height: 56px;
+                font-size: 24px;
+                border-radius: 16px;
+            }
+            .login-card h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+
+<style id="CapeTown-restaurant-refresh">
+:root{--CapeTown-ink:#24352d;--CapeTown-green:#245b45;--CapeTown-green-deep:#173f31;--CapeTown-cream:#fffaf2;--CapeTown-paper:#fffdf9;--CapeTown-terracotta:#c96f45;--CapeTown-gold:#d6a84b;--CapeTown-muted:#68766d;--CapeTown-line:#eadfce;--CapeTown-shadow:0 18px 48px rgba(37,54,43,.11)}
+html{color-scheme:light}body{color:var(--CapeTown-ink);background:radial-gradient(ellipse at 12% 5%,rgba(214,168,75,.13),transparent 32%),linear-gradient(145deg,#f8f3e9 0%,#efe7da 55%,#f7f0e5 100%)}
+button,input,select,textarea{font:inherit}button{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease}button:hover{filter:brightness(1.035)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(201,111,69,.42);outline-offset:3px}
+.tablet-container,.admin-panel,.admin-container,.admin-content,.dashboard-container,.main-content,.content-card,.card,.stat-card,.question-item,.server-rating-box,.modal-content{border-color:var(--CapeTown-line)}
+.tablet-container{background:var(--CapeTown-paper);border-radius:30px;box-shadow:var(--CapeTown-shadow)}
+.welcome-screen h1,.thankyou-screen h2,.admin-panel h2,h1,h2,h3{color:var(--CapeTown-ink)}.welcome-screen p,.thankyou-screen p,.session-bar{color:var(--CapeTown-muted)}
+.CapeTown-welcome-image{box-shadow:0 20px 42px rgba(47,57,43,.18)}
+.btn-primary,.server-btn,.btn-submit,.server-badge,.primary-btn,.btn-success,.send-btn{background:linear-gradient(135deg,var(--CapeTown-green),var(--CapeTown-green-deep))!important;border-color:var(--CapeTown-green)!important;color:#fff!important;box-shadow:0 9px 22px rgba(36,91,69,.2)}
+.btn-primary:hover,.server-btn:hover,.btn-submit:hover,.primary-btn:hover,.btn-success:hover,.send-btn:hover{transform:translateY(-2px);box-shadow:0 13px 26px rgba(36,91,69,.25)}
+.icon-large,.thankyou-screen .big-icon{color:var(--CapeTown-terracotta)}.step-indicator,.table-context,.category-tag,.optional-badge{background:#f7eee1;color:#875438;border-color:#ead8c0}
+.question-item,.server-rating-box{background:linear-gradient(145deg,#fffdf9,#faf5ec);border-color:var(--CapeTown-line);border-radius:22px}.question-item:hover{border-color:#d9b88a;box-shadow:0 10px 25px rgba(60,53,40,.06)}
+.question-text{color:var(--CapeTown-ink)}.choice-btn{border-color:#dfd5c6;color:var(--CapeTown-ink);background:#fffdfa}.choice-btn.selected{border-color:var(--CapeTown-green);background:#e8f1eb;color:var(--CapeTown-green-deep);box-shadow:0 5px 14px rgba(36,91,69,.12)}
+.text-area,input,select,textarea{color:var(--CapeTown-ink)}.text-area:focus,input:focus,select:focus,textarea:focus{border-color:var(--CapeTown-green);box-shadow:0 0 0 4px rgba(36,91,69,.12)}
+.btn-outline{border-color:#d8cbbb;color:var(--CapeTown-ink);background:#fffdf9}.btn-outline:hover{background:#f6efe5;border-color:#c9a879}
+.star-btn.active{color:var(--CapeTown-gold)}.progress-dots .dot.active{background:var(--CapeTown-terracotta)}.loading-overlay i{color:var(--CapeTown-green)}
+.admin-overlay{background:rgba(24,43,34,.56);backdrop-filter:blur(8px)}.admin-panel{background:var(--CapeTown-paper);border:1px solid var(--CapeTown-line);box-shadow:0 24px 70px rgba(20,35,27,.22)}.admin-panel .close-btn{color:var(--CapeTown-ink);background:#f4eee4}
+.chatbot-fab{background:linear-gradient(135deg,var(--CapeTown-terracotta),#a94f31)!important;box-shadow:0 10px 26px rgba(169,79,49,.3)}.chatbot-panel,.chatbot-stat-item{border-color:var(--CapeTown-line)}.chatbot-header{background:linear-gradient(120deg,var(--CapeTown-green),var(--CapeTown-green-deep))}
+table{border-color:var(--CapeTown-line)}th{background:#f4eee4;color:var(--CapeTown-green-deep)}td{border-color:#eee5d9}tr:hover td{background:#fff9f0}a{color:var(--CapeTown-green)}.required-badge{background:#fce8df;color:#9b482d}
+@media(max-width:700px){body{padding:10px}.tablet-container{border-radius:23px;padding:18px 16px 24px}.welcome-screen h1{font-size:clamp(1.8rem,7vw,2.5rem)}.welcome-screen p{font-size:1.05rem}.btn-primary,.btn-submit{width:100%;min-width:0;justify-content:center;font-size:1.12rem;padding:15px 22px}.server-btn{min-width:calc((100% - 16px)/2);max-width:calc((100% - 16px)/2);flex-basis:calc((100% - 16px)/2)}.question-item{padding:18px 16px}.question-text{font-size:1.2rem}.star-btn{font-size:2.8rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style id="CapeTown-moving-dots-style">
+/* Decorative canvases are fixed overlays, never flex/grid layout children. */
+body{isolation:isolate}
+/* Keep the animated layer above the body background but below all page content. */
+#CapeTown-particle-canvas{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;display:block;z-index:0!important;pointer-events:none!important;opacity:.9}
+#CapeTownThreeScene{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:0!important;pointer-events:none!important;opacity:.55}
+.tablet-container,.admin-page{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){#CapeTown-particle-canvas,#CapeTownThreeScene{display:none!important}}
+
+        /* Final CapeTown visual overrides: kept after legacy admin styles. */
+        #loginOverlay{background:radial-gradient(circle at 18% 15%,rgba(192,147,91,.22),transparent 30%),linear-gradient(135deg,rgba(16,41,31,.92),rgba(24,61,46,.90) 52%,rgba(11,28,22,.94));padding:28px;overflow:auto}
+        #CapeTownThreeScene{display:block!important;position:fixed!important;inset:0!important;z-index:99998!important;pointer-events:none!important;opacity:.8}
+        .login-layout{position:relative;z-index:100000;width:min(1100px,100%);display:grid;grid-template-columns:1.05fr .85fr;gap:30px;align-items:center}
+        .login-about{color:#fff;padding:34px 18px}.login-about-brand{display:flex;align-items:center;gap:12px;font-size:1.2rem;font-weight:800;letter-spacing:.22em;margin-bottom:46px}
+        .login-about-brand img{width:54px;height:54px;object-fit:contain;border-radius:50%}.login-eyebrow,.CapeTown-section-kicker{font-size:.72rem;letter-spacing:.18em;font-weight:800;color:#c9a66d}
+        .login-about h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.08;max-width:600px;margin:16px 0}.login-about>p{max-width:520px;color:#d0ddd5;font-size:1.05rem;line-height:1.7;margin-bottom:28px}
+        .login-feature{display:flex;gap:14px;align-items:center;margin:17px 0;color:#f6f3ec}.login-feature>i{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#d5b477}
+        .login-feature span{display:grid;gap:3px}.login-feature small{color:#b9c9c0}
+        .login-card{max-width:440px;justify-self:end;background:rgba(255,252,247,.97);border:1px solid rgba(255,255,255,.55);box-shadow:0 30px 90px rgba(0,0,0,.3);border-radius:28px;padding:42px 36px}
+        .login-card::before{background:linear-gradient(90deg,#1d5b42,#c9a66d,#1d5b42)}.login-logo{background:linear-gradient(135deg,#173e2e,#28684b);border-radius:50%;box-shadow:0 8px 24px rgba(30,78,56,.24)}
+        .login-card input:focus{border-color:#276548;box-shadow:0 0 0 4px rgba(39,101,72,.12)}.login-card button{background:linear-gradient(135deg,#246047,#123c2e);box-shadow:0 8px 20px rgba(25,73,51,.24)}
+        .CapeTown-search-label,.CapeTown-message-form label{display:grid;gap:7px;font-weight:700;color:#314438}
+        .CapeTown-search-label input,.CapeTown-message-form input,.CapeTown-message-form select,.CapeTown-message-form textarea{width:100%;padding:12px 14px;border:1px solid #d9e1da;border-radius:12px;background:#fff;color:#24382d;font:inherit}
+        .CapeTown-message-form{display:grid;gap:14px;max-width:760px}.CapeTown-customer-picker{display:grid;gap:12px;padding:15px;background:#f6f8f4;border:1px solid #e0e8df;border-radius:16px}.CapeTown-customer-picker[hidden]{display:none}
+        .CapeTown-customer-picker p,.CapeTown-security-card>p{color:#738076;font-size:.9rem}.CapeTown-message-confirm{display:flex!important;align-items:flex-start;gap:10px;font-weight:500!important;font-size:.9rem}.CapeTown-message-confirm input{width:18px!important;margin-top:3px}
+        .CapeTown-call-link{display:inline-flex;align-items:center;gap:6px;color:#216044;font-weight:700;text-decoration:none}
+        .CapeTown-common-qr{text-align:center}.CapeTown-common-qr>p{max-width:650px;margin:10px auto 22px;color:#69776d;line-height:1.6}
+        .CapeTown-common-qr-card{width:min(350px,100%);margin:0 auto;padding:22px;display:grid;justify-items:center;gap:12px;border:1px solid #e5e5dc;border-radius:24px;background:#fffdf8;box-shadow:0 18px 45px rgba(31,58,43,.1)}
+        .CapeTown-common-qr-logo{width:60px;height:60px;object-fit:contain;border-radius:50%}.CapeTown-common-qr-image img{display:block;width:min(250px,60vw);height:auto}
+        .CapeTown-common-qr-card strong{font-size:.78rem;letter-spacing:.1em;color:#284c39}.CapeTown-common-qr-card a{color:#286748;overflow-wrap:anywhere}
+        .CapeTown-qr-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:20px}.CapeTown-qr-note{font-size:.9rem}
+        @media(max-width:760px){#loginOverlay{padding:16px}.login-layout{grid-template-columns:1fr;gap:18px}.login-about{padding:12px 8px}.login-about-brand{margin-bottom:18px}.login-about h1{font-size:2rem}.login-about>p{font-size:.95rem;margin-bottom:16px}.login-feature{display:none}.login-card{justify-self:stretch;max-width:none;padding:30px 22px}}
+        @media print{body *{visibility:hidden!important}.CapeTown-common-qr-card,.CapeTown-common-qr-card *{visibility:visible!important}.CapeTown-common-qr-card{position:absolute;left:50%;top:40px;transform:translateX(-50%);box-shadow:none}}
+</style>
+
+<style id="CapeTown-premium-admin-design">
+:root{--CapeTown-admin-green:#1c5039;--CapeTown-admin-gold:#c8a15c;--CapeTown-admin-ink:#26382e;--CapeTown-admin-muted:#77847a;--CapeTown-admin-paper:#fffdf8}
+.admin-page{background:linear-gradient(145deg,#f7f4ed,#f0eee6)!important;gap:0}
+.admin-sidebar{background:linear-gradient(180deg,#153d2d,#102e23)!important;color:#f8f5ec!important;box-shadow:8px 0 35px rgba(20,49,35,.12);border-right:1px solid rgba(255,255,255,.08)}
+.admin-sidebar .page-header{border-bottom:1px solid rgba(255,255,255,.13)!important;padding-bottom:20px!important}
+.admin-sidebar .page-header h1,.admin-sidebar .page-header .logo{color:#fff!important;letter-spacing:.035em}
+.admin-sidebar .tabs{gap:7px!important;padding:18px 12px!important}
+.admin-sidebar .tabs button{border:1px solid transparent!important;border-radius:13px!important;color:#d6e0d8!important;padding:12px 14px!important;text-align:left!important;font-weight:650!important;transition:background .2s ease,transform .2s ease,border-color .2s ease}
+.admin-sidebar .tabs button:hover{background:rgba(255,255,255,.09)!important;transform:translateX(3px)}
+.admin-sidebar .tabs button.active{background:linear-gradient(100deg,rgba(204,168,100,.24),rgba(255,255,255,.08))!important;border-color:rgba(211,180,119,.35)!important;color:#fff!important;box-shadow:inset 3px 0 #d2ad6b}
+.admin-sidebar .logout-btn{border:1px solid rgba(255,255,255,.2)!important;background:rgba(255,255,255,.09)!important;color:#fff!important;border-radius:999px!important}
+.admin-main{padding:clamp(18px,3vw,34px)!important;max-width:1600px}
+.admin-main .stats-grid{gap:16px!important;margin-bottom:20px!important}
+.admin-main .stat-item{position:relative;overflow:hidden;border:1px solid #e8e2d7!important;border-radius:19px!important;background:linear-gradient(145deg,#fff,#fbf8f1)!important;box-shadow:0 9px 28px rgba(42,55,43,.055)!important;padding:20px!important;min-height:118px;transition:transform .2s ease,box-shadow .2s ease}
+.admin-main .stat-item:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#c9a45f,#246047)}
+.admin-main .stat-item:hover{transform:translateY(-3px);box-shadow:0 15px 32px rgba(42,55,43,.1)!important}
+.admin-main .stat-item strong{color:#758176!important;font-size:.78rem!important;text-transform:uppercase;letter-spacing:.08em}
+.admin-main .stat-item .value{color:#1c5039!important;font-size:clamp(1.8rem,3vw,2.35rem)!important;font-weight:800!important;letter-spacing:-.04em}
+.admin-main .recent-card,.admin-main .table-wrapper{border:1px solid #e8e2d7!important;border-radius:20px!important;background:#fffdf9!important;box-shadow:0 10px 30px rgba(42,55,43,.05)!important;padding:22px!important}
+.CapeTown-dashboard-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 22px;padding:clamp(22px,3vw,34px);border-radius:24px;color:#fff;background:radial-gradient(circle at 88% 10%,rgba(213,181,117,.32),transparent 25%),linear-gradient(118deg,#153d2d,#286147 62%,#6c7250);box-shadow:0 18px 40px rgba(26,69,48,.17);position:relative;overflow:hidden}
+.CapeTown-dashboard-hero:after{content:"";position:absolute;width:240px;height:240px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:8%;top:-145px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025)}
+.CapeTown-dashboard-hero>div{position:relative;z-index:1}.CapeTown-dashboard-kicker{font-size:.68rem;letter-spacing:.17em;font-weight:850;color:#d8bd83}
+.CapeTown-dashboard-hero h2{font-size:clamp(1.5rem,3vw,2.15rem);color:#fff!important;letter-spacing:-.035em;margin:9px 0 6px}.CapeTown-dashboard-hero p{color:#dce8df;margin:0;line-height:1.5}
+.CapeTown-dashboard-date{display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.1);white-space:nowrap;font-size:.85rem}
+.CapeTown-quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.CapeTown-quick-actions button{display:flex;align-items:center;gap:12px;min-width:0;padding:16px 14px;text-align:left;border:1px solid #e6e2d8;border-radius:17px;background:#fffdf9;color:#1f4d37;box-shadow:0 7px 20px rgba(42,55,43,.045);cursor:pointer}
+.CapeTown-quick-actions button>i:first-child{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:13px;background:#edf3ed;color:#286044}
+.CapeTown-quick-actions button span{display:grid;gap:4px;min-width:0;flex:1}.CapeTown-quick-actions button strong{font-size:.86rem;color:#294335}.CapeTown-quick-actions button small{font-size:.72rem;color:#849087;white-space:normal}.CapeTown-quick-actions button>i:last-child{font-size:.75rem;color:#b38c4e}
+.CapeTown-quick-actions button:hover{transform:translateY(-3px);border-color:#d6c39e;box-shadow:0 14px 28px rgba(42,55,43,.09)}
+.CapeTown-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.CapeTown-section-heading h3{margin:5px 0 0;font-size:1.25rem;color:#253c2e}
+.CapeTown-text-action{border:0;background:transparent;color:#286044;font-weight:750;cursor:pointer;padding:8px}.CapeTown-text-action:hover{text-decoration:underline}
+.admin-main .table-wrapper{overflow:auto}.admin-main table{min-width:650px}.admin-main th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;padding:13px 14px}.admin-main td{padding:13px 14px;font-size:.88rem}
+.admin-main .btn-add{border-radius:12px!important;background:linear-gradient(135deg,#246047,#153d2d)!important;box-shadow:0 7px 17px rgba(31,82,56,.16)}
+#tabCustomers .recent-card,#tabCampaigns .recent-card,#tabQRCodes .recent-card,#tabSettings .recent-card{box-shadow:0 12px 34px rgba(42,55,43,.06)!important}
+#loginOverlay{background:radial-gradient(circle at 18% 15%,rgba(192,147,91,.22),transparent 30%),linear-gradient(135deg,rgba(12,34,25,.84),rgba(24,61,46,.82) 52%,rgba(11,28,22,.88))!important}
+#CapeTownThreeScene{z-index:99998!important;opacity:.9!important}
+.login-card{backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.65)!important}
+@media(max-width:1100px){.CapeTown-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.admin-main{padding:16px!important}.CapeTown-dashboard-hero{align-items:flex-start;flex-direction:column}.CapeTown-dashboard-date{white-space:normal}.CapeTown-quick-actions{grid-template-columns:1fr 1fr}.CapeTown-quick-actions button{padding:13px 10px}.admin-main .recent-card{padding:16px!important}}
+@media(max-width:460px){.CapeTown-quick-actions{grid-template-columns:1fr}.CapeTown-dashboard-hero{border-radius:18px}.CapeTown-quick-actions button{min-height:68px}}
+@media(prefers-reduced-motion:reduce){.CapeTown-quick-actions button,.admin-main .stat-item{transition:none!important}}
+</style>
+<style id="CapeTown-menu-admin-style">
+.CapeTown-menu-admin{margin:20px 0;padding:24px}.CapeTown-menu-admin h2{margin:8px 0}.CapeTown-menu-admin>p{color:#78857b;margin-bottom:18px}.CapeTown-menu-admin .CapeTown-message-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:20px}.CapeTown-menu-admin .CapeTown-message-form label{display:grid;gap:6px;font-size:.84rem;font-weight:700}.CapeTown-menu-admin .CapeTown-message-form input:not([type=checkbox]),.CapeTown-menu-admin .CapeTown-message-form select,.CapeTown-menu-admin .CapeTown-message-form textarea{width:100%;padding:11px;border:1px solid #d8dfd8;border-radius:8px;font:inherit;background:#fff;color:#24372c}.menu-admin-list{display:grid;gap:9px}.menu-admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #e4e9e3;border-radius:10px}.menu-admin-row strong{display:block;color:#23392c}.menu-admin-row small{color:#77867b}.menu-admin-actions{display:flex;gap:7px;flex-wrap:wrap}.menu-admin-actions button{border:1px solid #d9e1d9;border-radius:7px;background:#fff;padding:8px 10px;cursor:pointer;color:#254333}.menu-admin-actions button.delete{color:#a13e32}.menu-admin-empty{padding:16px;color:#78857b}@media(max-width:650px){.CapeTown-menu-admin .CapeTown-message-form{grid-template-columns:1fr}.menu-admin-row{align-items:flex-start;flex-direction:column}}
+/* Product form: keep the primary action reachable while the form scrolls. */
+#menuProductForm{position:relative;padding-bottom:0}
+#menuProductForm .CapeTown-product-publish-actions{
+  position:sticky!important;bottom:0;z-index:30;
+  display:flex!important;flex-wrap:wrap;align-items:center;gap:10px;
+  margin:12px -2px 0;padding:14px 12px max(14px,env(safe-area-inset-bottom))!important;
+  background:rgba(255,255,255,.98);border:1px solid #dce6de!important;
+  border-radius:12px;box-shadow:0 -8px 24px rgba(20,45,30,.10);
+  backdrop-filter:blur(10px)
+}
+#menuProductForm .CapeTown-product-publish-actions #saveMenuProduct{
+  position:relative;z-index:1;min-height:48px;flex:0 0 auto;
+  box-shadow:0 3px 10px rgba(18,69,47,.18)
+}
+#menuProductForm .CapeTown-product-publish-actions #saveMenuProductDraft,
+#menuProductForm .CapeTown-product-publish-actions #cancelMenuProduct{min-height:44px}
+#menuProductForm .CapeTown-product-publish-actions>span{flex-basis:100%;line-height:1.45}
+#menuProductForm .CapeTown-product-publish-actions button:disabled{opacity:.65;cursor:wait}
+@media(max-width:650px){
+  #menuProductForm .CapeTown-product-publish-actions{gap:8px;margin-left:0;margin-right:0;padding:12px 10px max(12px,env(safe-area-inset-bottom))!important}
+  #menuProductForm .CapeTown-product-publish-actions #saveMenuProduct{flex:1 1 100%;width:100%}
+  #menuProductForm .CapeTown-product-publish-actions #saveMenuProductDraft,
+  #menuProductForm .CapeTown-product-publish-actions #cancelMenuProduct{flex:1 1 auto}
+}
+.CapeTown-delete-record{margin-left:6px;border:1px solid #e8c8c3;background:#fff7f5;color:#a33b30;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}.CapeTown-delete-record:hover{background:#fee9e5}.CapeTown-delete-record:disabled{opacity:.55;cursor:wait}
+.CapeTown-server-kiosk-link{display:flex;align-items:center;gap:10px;margin:16px 10px;padding:13px 14px;border:1px solid rgba(211,184,129,.45);border-radius:12px;background:#183d2d;color:#f3dfae;text-decoration:none;font-weight:800;font-size:.88rem}.CapeTown-server-kiosk-link:hover{background:#24533d}
+</style><style id="CapeTown-customer-mood-style">
+.CapeTown-mood-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;font-size:.82rem;font-weight:750;white-space:nowrap;border:1px solid transparent}
+.CapeTown-mood-chip.mood-positive{background:#e7f4e9;color:#21633b;border-color:#c7e6ce}
+.CapeTown-mood-chip.mood-negative{background:#fff0e9;color:#a4472c;border-color:#f2d0c1}
+.CapeTown-mood-chip.mood-neutral{background:#f1f2ef;color:#606b63;border-color:#e0e3dd}
+</style>
+<style id="CapeTown-whatsapp-admin-style">
+.CapeTown-whatsapp-card{margin:18px 0 24px;padding:20px;border:1px solid #d9e7dc;border-radius:18px;background:linear-gradient(135deg,#f3faf4,#fffaf1);color:#244333}
+.CapeTown-whatsapp-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.CapeTown-whatsapp-head h3{font-size:1.2rem;margin:6px 0;color:#183e2d}.CapeTown-whatsapp-head p,.CapeTown-wa-note{color:#63766a;font-size:.88rem;line-height:1.55}
+.CapeTown-whatsapp-card label{display:grid;gap:7px;font-weight:700;font-size:.88rem;margin:14px 0}.CapeTown-whatsapp-card input{width:100%;padding:12px;border:1px solid #cbd9cd;border-radius:10px;background:white;color:#203b2d;font:inherit}
+.CapeTown-wa-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#dff2e4;color:#168044;font-size:1.7rem}
+.CapeTown-wa-actions{display:flex;gap:9px;flex-wrap:wrap}.CapeTown-wa-actions button:disabled{opacity:.45;cursor:not-allowed}.CapeTown-wa-note{margin:14px 0 0}.CapeTown-invite-customer{border:1px solid #b8d9c2;background:#edf8ef;color:#176338;border-radius:8px;padding:7px 10px;font-weight:750;cursor:pointer;margin:3px}
+@media(max-width:600px){.CapeTown-whatsapp-card{padding:15px}.CapeTown-wa-actions button{width:100%}}
+</style>
+<style id="CapeTown-feedback-cards-style">
+.CapeTown-feedback-intro{margin:0 0 20px;padding:22px 24px;border:1px solid #e5e9df;border-radius:20px;background:linear-gradient(125deg,#fffdf8,#f1f7ef);box-shadow:0 8px 24px rgba(33,59,42,.045)}
+.CapeTown-feedback-intro h2{margin:7px 0 5px;color:#1e3d2c;font-size:1.45rem}.CapeTown-feedback-intro p{color:#647368;line-height:1.55;font-size:.93rem}
+.CapeTown-feedback-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px;align-items:start}
+.CapeTown-feedback-card{position:relative;min-width:0;padding:20px;border:1px solid #e5e8df;border-radius:22px;background:#fff;box-shadow:0 10px 28px rgba(35,54,40,.07);transition:transform .2s ease,box-shadow .2s ease}
+.CapeTown-feedback-card:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(35,54,40,.11)}
+.CapeTown-feedback-top{display:flex;align-items:flex-start;gap:16px;min-width:0}
+.CapeTown-feedback-mood{position:relative;flex:0 0 92px;display:grid;place-items:center;min-height:104px}
+.CapeTown-feedback-emoji{font-size:4.25rem;line-height:1;filter:drop-shadow(0 5px 5px rgba(0,0,0,.1))}
+.CapeTown-feedback-thought{position:absolute;left:67px;top:-5px;z-index:1;width:min(260px,calc(100vw - 190px));min-height:54px;padding:10px 12px;border:1px solid #e7e6dc;border-radius:15px 15px 15px 4px;background:#fffdf5;color:#34483a;font-size:.82rem;line-height:1.4;box-shadow:0 5px 14px rgba(40,50,35,.09);overflow-wrap:anywhere}
+.CapeTown-feedback-thought:after{content:"";position:absolute;left:-7px;bottom:10px;width:12px;height:12px;background:#fffdf5;border-left:1px solid #e7e6dc;border-bottom:1px solid #e7e6dc;transform:rotate(45deg)}
+.CapeTown-feedback-person{display:block;position:relative;z-index:2;min-width:0;padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid #edf0e9}.CapeTown-feedback-person h3{font-size:1.15rem;font-weight:800;color:#20392b;margin:0 0 5px;overflow-wrap:anywhere}.CapeTown-feedback-contact{font-size:.82rem;line-height:1.5;color:#53645a;overflow-wrap:anywhere}.CapeTown-feedback-top{position:relative;display:flex;align-items:center;gap:14px;min-width:0;padding-top:4px}.CapeTown-feedback-mood{position:relative;flex:0 0 92px;display:grid;place-items:center;min-height:104px}.CapeTown-feedback-thought{left:66px;top:-8px;width:min(260px,calc(100vw - 190px));z-index:1}
+.CapeTown-feedback-mood-label{display:inline-flex;margin-top:9px;padding:5px 9px;border-radius:999px;font-size:.74rem;font-weight:800}
+.CapeTown-feedback-mood-label.mood-positive{background:#e8f5eb;color:#24613b}.CapeTown-feedback-mood-label.mood-negative{background:#fff0e9;color:#a4472c}.CapeTown-feedback-mood-label.mood-neutral{background:#f1f2ef;color:#606b63}
+.CapeTown-feedback-context{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 14px}.CapeTown-feedback-context span{padding:6px 9px;border-radius:9px;background:#f5f7f3;color:#5c6c60;font-size:.76rem;font-weight:650}
+.CapeTown-feedback-details{border-top:1px solid #edf0e9;padding-top:12px}.CapeTown-feedback-details summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;color:#24583b;font-weight:800;font-size:.88rem;padding:8px 2px}.CapeTown-feedback-details summary::-webkit-details-marker{display:none}.CapeTown-feedback-details summary:after{content:"＋";display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#edf5ee;color:#27613f;font-size:1rem}.CapeTown-feedback-details[open] summary:after{content:"−"}
+.CapeTown-feedback-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 4px}.CapeTown-feedback-detail{padding:12px;border:1px solid #edf0e9;border-radius:13px;background:#fbfcfa;min-width:0}.CapeTown-feedback-detail small{display:block;margin-bottom:6px;color:#819087;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.CapeTown-feedback-detail strong{display:block;color:#2b4032;font-size:.9rem;overflow-wrap:anywhere}
+.CapeTown-feedback-full-comment{grid-column:1/-1}.CapeTown-feedback-full-comment .CapeTown-feedback-comment-body{color:#53645a;font-size:.86rem;line-height:1.6;overflow-wrap:anywhere}
+.CapeTown-feedback-card .CapeTown-delete-record{margin:0;padding:8px 12px}.CapeTown-feedback-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.CapeTown-feedback-empty{padding:36px 18px;border:1px dashed #d9e2d8;border-radius:18px;background:#fbfdfb;text-align:center;color:#77857a}
+@media(max-width:520px){.CapeTown-feedback-card{padding:16px;border-radius:18px}.CapeTown-feedback-top{gap:9px}.CapeTown-feedback-mood{flex-basis:70px;min-height:94px}.CapeTown-feedback-emoji{font-size:3.5rem}.CapeTown-feedback-thought{left:49px;top:-8px;width:min(220px,calc(100vw - 145px));font-size:.75rem;padding:8px 9px}.CapeTown-feedback-person{padding-top:0}.CapeTown-feedback-top{gap:8px}.CapeTown-feedback-mood{flex-basis:70px}.CapeTown-feedback-detail-grid{gap:7px}.CapeTown-feedback-detail{padding:10px}.CapeTown-feedback-intro{padding:18px}}
+@media(prefers-reduced-motion:reduce){.CapeTown-feedback-card{transition:none}.CapeTown-feedback-card:hover{transform:none}}
+
+
+/* CapeTown responsive layout hardening — desktop, tablet and mobile */
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{width:100%;max-width:100%;min-width:320px;overflow-x:hidden}
+.admin-page{width:100%;min-width:0}
+.admin-sidebar,.admin-main,.tab-content,.recent-card,.stat-item,.table-wrapper{min-width:0;max-width:100%}
+.admin-main{overflow-wrap:anywhere}
+.admin-sidebar .tabs button{min-height:42px}
+.admin-main img,.recent-card img{max-width:100%;height:auto}
+.admin-main input,.admin-main select,.admin-main textarea,.admin-main button{max-width:100%}
+.table-wrapper{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+.table-wrapper table{min-width:620px}
+.CapeTown-feedback-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+@media(max-width:900px){
+  body{padding:12px}
+  .admin-page{max-width:100%;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+  .admin-sidebar{position:relative;top:auto;width:100%;max-height:none;overflow:visible;padding:15px}
+  .admin-sidebar .page-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .admin-sidebar .page-header h1{font-size:1.35rem}
+  .admin-sidebar .logout-btn{width:auto;min-width:90px}
+  .admin-sidebar .tabs{display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 10px!important;margin:0 -2px 8px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .admin-sidebar .tabs button{flex:0 0 auto;white-space:nowrap;min-height:42px;padding:10px 13px!important;text-align:center!important;scroll-snap-align:start}
+  .admin-sidebar .tabs button:hover{transform:none}
+  .CapeTown-server-kiosk-link{display:inline-flex;max-width:100%;margin-top:8px}
+  .admin-main{width:100%;padding:clamp(12px,2.5vw,20px)!important;border-radius:18px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-main .recent-card{padding:clamp(13px,2vw,20px)!important}
+  .admin-main .table-wrapper{overflow-x:auto!important}
+}
+@media(max-width:600px){
+  body{padding:8px}
+  .admin-sidebar{padding:12px;border-radius:16px}
+  .admin-sidebar .page-header{align-items:center}
+  .admin-sidebar .page-header h1{font-size:1.2rem}
+  .admin-sidebar .tabs button{font-size:.78rem;padding:9px 11px!important}
+  .admin-main{padding:10px!important;border-radius:16px}
+  .admin-main h1{font-size:clamp(1.25rem,5vw,1.7rem)}
+  .admin-main h2{font-size:1.15rem}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat-item{padding:13px 10px!important;border-radius:14px}
+  .stat-item strong{font-size:.67rem;line-height:1.35}
+  .stat-item .value{font-size:clamp(1.25rem,6vw,1.7rem)}
+  .CapeTown-quick-actions{grid-template-columns:1fr 1fr}
+  .CapeTown-feedback-cards{grid-template-columns:minmax(0,1fr);gap:12px}
+  .CapeTown-feedback-card{min-width:0}
+  .CapeTown-detail-grid,.CapeTown-detail-row{grid-template-columns:minmax(0,1fr)!important}
+  .CapeTown-message-form{grid-template-columns:minmax(0,1fr)!important}
+  .admin-main form{max-width:100%}
+  .admin-main input:not([type=checkbox]):not([type=radio]),.admin-main select,.admin-main textarea{width:100%;min-width:0;font-size:16px}
+  .admin-main button,.admin-main .btn-add,.admin-main .btn-sm{min-height:40px}
+  .admin-main .table-wrapper{border-radius:13px}
+  .login-layout{width:100%;grid-template-columns:minmax(0,1fr)}
+  .login-card{width:100%;padding:24px 18px}
+  #loginOverlay{padding:12px}
+  .chatbot-panel{max-width:calc(100vw - 20px);right:10px;bottom:82px}
+}
+@media(max-width:380px){
+  .stats-grid{grid-template-columns:minmax(0,1fr)}
+  .CapeTown-quick-actions{grid-template-columns:minmax(0,1fr)}
+  .admin-sidebar .page-header{align-items:flex-start}
+  .admin-sidebar .logout-btn{padding:7px 12px}
+}
+@media(hover:none){
+  .admin-sidebar .tabs button:hover,.CapeTown-feedback-card:hover{transform:none}
+}
+
+</style>
+
+    <style id="CapeTown-responsive-sidebar">
+      .admin-mobile-menu{display:none;align-items:center;justify-content:center;gap:9px;border:1px solid #d9e4dc;background:#fff;color:#214b37;border-radius:12px;padding:11px 15px;font-weight:750;cursor:pointer;box-shadow:0 5px 16px rgba(28,57,41,.08)}
+      .admin-sidebar{min-width:0}
+      .admin-sidebar .tabs button{width:100%;min-height:42px;display:flex;align-items:center;justify-content:flex-start;overflow-wrap:anywhere}
+      .admin-main{min-width:0;width:100%}
+      @media(max-width:900px){
+        body{padding:14px}
+        .admin-page{max-width:100%;gap:16px}
+        .admin-sidebar{width:205px}
+        .admin-sidebar .page-header{align-items:center;gap:10px}
+        .admin-sidebar .page-header h1{font-size:1.25rem}
+        .admin-sidebar .logout-btn{padding:8px 12px}
+        .admin-sidebar .tabs button{padding:10px 12px}
+      }
+      @media(max-width:768px){
+        body{padding:10px;overflow-x:hidden}
+        .admin-page{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0;width:100%}
+        .admin-sidebar{position:relative;top:auto;width:100%;z-index:50;background:rgba(255,255,255,.96);border:1px solid #e5e8e4;border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(33,55,40,.08)}
+        .admin-sidebar .page-header{display:flex;flex-direction:row;justify-content:space-between;align-items:center;margin:0;gap:10px}
+        .admin-sidebar .page-header h1{font-size:1.25rem;white-space:nowrap}
+        .admin-sidebar .logout-btn{width:auto;margin:0;white-space:nowrap}
+        .admin-mobile-menu{display:inline-flex;margin-top:12px;width:100%}
+        .admin-sidebar .tabs{display:none;flex-direction:column;flex-wrap:nowrap;gap:6px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid #e9eee9}
+        .admin-sidebar.mobile-menu-open .tabs{display:flex}
+        .admin-sidebar .tabs button{width:100%;min-height:44px;text-align:left;justify-content:flex-start;padding:11px 14px;font-size:.9rem;border-radius:10px}
+        .admin-sidebar .tabs button.active{background:var(--primary);color:#fff}
+        .admin-sidebar .CapeTown-server-kiosk-link{display:block;margin-top:10px}
+        .admin-sidebar.mobile-menu-open .CapeTown-server-kiosk-link{display:block}
+        .admin-main{width:100%;min-width:0}
+        .page-header{flex-wrap:wrap}
+      }
+      @media(min-width:769px){.admin-sidebar .tabs{display:flex!important}.admin-mobile-menu{display:none!important}}
+    </style>
+
+
+<style id="CapeTown-side-entry-motion">
+@keyframes CapeTownEnterFromLeft{from{opacity:0;transform:translate3d(-44px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes CapeTownEnterFromRight{from{opacity:0;transform:translate3d(44px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes CapeTownEnterFromBottom{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.admin-main .tab-content.active{animation:CapeTownEnterFromBottom .48s cubic-bezier(.2,.75,.25,1) both}
+.admin-main .tab-content.active h1,
+.admin-main .tab-content.active h2,
+.admin-main .tab-content.active h3,
+.admin-main .tab-content.active h4,
+.admin-main .tab-content.active p,
+.admin-main .tab-content.active label,
+.admin-main .tab-content.active .CapeTown-dashboard-kicker{animation:CapeTownEnterFromLeft .58s cubic-bezier(.2,.75,.25,1) both}
+.admin-main .tab-content.active img,
+.admin-main .tab-content.active picture,
+.admin-main .tab-content.active .CapeTown-qr-card{animation:CapeTownEnterFromLeft .68s cubic-bezier(.2,.75,.25,1) both}
+.admin-main .tab-content.active button,
+.admin-main .tab-content.active .btn-add,
+.admin-main .tab-content.active .btn-sm,
+.admin-main .tab-content.active input[type=submit]{animation:CapeTownEnterFromRight .55s cubic-bezier(.2,.75,.25,1) both}
+.admin-main .tab-content.active .stat-item,
+.admin-main .tab-content.active .recent-card,
+.admin-main .tab-content.active .table-wrapper{animation:CapeTownEnterFromBottom .62s cubic-bezier(.2,.75,.25,1) both}
+.admin-main .tab-content.active :is(.stat-item,.recent-card,.table-wrapper,.CapeTown-qr-card):nth-child(2){animation-delay:.06s}
+.admin-main .tab-content.active :is(.stat-item,.recent-card,.table-wrapper,.CapeTown-qr-card):nth-child(3){animation-delay:.12s}
+.admin-main .tab-content.active :is(.stat-item,.recent-card,.table-wrapper,.CapeTown-qr-card):nth-child(4){animation-delay:.18s}
+.admin-sidebar .tabs button{transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .28s cubic-bezier(.2,.75,.25,1)}
+.admin-sidebar .tabs button:hover{transform:translateX(5px)}
+.admin-main button,.admin-main .btn-add,.admin-main .btn-sm{transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .28s ease,transform .28s cubic-bezier(.2,.75,.25,1)}
+.admin-main button:hover,.admin-main .btn-add:hover,.admin-main .btn-sm:hover{transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){
+ .admin-main .tab-content.active,.admin-main .tab-content.active *,
+ .admin-sidebar .tabs button,.admin-main button,.admin-main .btn-add,.admin-main .btn-sm{animation:none!important;transition:none!important}
+}
+</style>
+
+<style id="CapeTown-admin-tab-entry-fix">
+@media (prefers-reduced-motion: no-preference) {
+  .admin-main > .tab-content.active { animation: CapeTownAdminPanelIn .55s cubic-bezier(.2,.75,.25,1) both !important; }
+  .admin-main > .tab-content.active h1,
+  .admin-main > .tab-content.active h2,
+  .admin-main > .tab-content.active h3,
+  .admin-main > .tab-content.active p,
+  .admin-main > .tab-content.active label { animation: CapeTownAdminLeftIn .65s cubic-bezier(.2,.75,.25,1) both; }
+  .admin-main > .tab-content.active img,
+  .admin-main > .tab-content.active picture { animation: CapeTownAdminLeftIn .7s cubic-bezier(.2,.75,.25,1) both; }
+  .admin-main > .tab-content.active button,
+  .admin-main > .tab-content.active input[type=submit] { animation: CapeTownAdminRightIn .62s cubic-bezier(.2,.75,.25,1) both; }
+}
+@keyframes CapeTownAdminPanelIn { from {opacity:0;transform:translateY(16px)} to {opacity:1;transform:translateY(0)} }
+@keyframes CapeTownAdminLeftIn { from {opacity:0;transform:translateX(-24px)} to {opacity:1;transform:translateX(0)} }
+@keyframes CapeTownAdminRightIn { from {opacity:0;transform:translateX(24px)} to {opacity:1;transform:translateX(0)} }
+</style>
+<script id="CapeTown-admin-tab-entry-replay">
+document.addEventListener('click',function(event){
+  const tabButton=event.target.closest('#adminTabs button[data-tab], .admin-main button[data-tab]');
+  if(!tabButton || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const panel=document.getElementById(tabButton.dataset.tab);
+  if(!panel) return;
+  requestAnimationFrame(function(){
+    const targets=panel.querySelectorAll('h1,h2,h3,p,label,img,picture,button,input[type=submit]');
+    [panel,...targets].forEach(function(el){
+      el.style.animation='none';
+      void el.offsetWidth;
+      el.style.removeProperty('animation');
+    });
+  });
+});
+</script>
+<style id="CapeTown-product-image-preview-style">
+.CapeTown-product-image-preview-wrap{margin:10px 0 18px;padding:14px;border:1px solid #dbe7dc;border-radius:14px;background:#f7fbf7}
+#menuProductImagePreview{display:none;width:min(100%,420px);max-height:260px;object-fit:contain;object-position:left center;border-radius:12px;background:#edf2ed;border:1px solid #dbe5dc}
+#menuProductImagePreview.visible{display:block}
+#productImagePreviewStatus{margin-top:8px;color:#52675a;font-size:.85rem;line-height:1.5}
+.menu-admin-product-info{display:flex;align-items:center;gap:12px;min-width:0}
+.menu-admin-product-info>span{min-width:0}
+.menu-admin-product-thumb{width:58px;height:58px;flex:0 0 58px;object-fit:cover;border-radius:10px;border:1px solid #dce5dc;background:#f1f4f0}
+@media(max-width:650px){#menuProductImagePreview{width:100%;max-height:220px}.menu-admin-product-thumb{width:50px;height:50px;flex-basis:50px}}
+</style>
+<style id="CapeTown-auth-startup">
+#authBootScreen{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#10291f,#183d2e 52%,#0b1c16)}
+.auth-boot-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 34px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:rgba(255,255,255,.08);color:#fff;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.auth-boot-card img{width:54px;height:54px;object-fit:contain}.auth-boot-card strong{font-size:1rem}.auth-boot-card small{color:#cbd9d0}
+.auth-boot-spinner{width:24px;height:24px;border:3px solid rgba(255,255,255,.25);border-top-color:#d5b477;border-radius:50%;animation:CapeTownAuthSpin .75s linear infinite}
+@keyframes CapeTownAuthSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.auth-boot-spinner{animation:none}}
+</style>
+</head>
+<body>
+    <canvas id="CapeTownThreeScene" aria-hidden="true"></canvas>
+    <div id="authBootScreen" role="status" aria-live="polite"><div class="auth-boot-card"><img src="/CapeTown.png" alt=""><span class="auth-boot-spinner"></span><strong>Restoring your secure session</strong><small>Please wait a moment.</small></div></div><div id="loginOverlay" class="hidden"><div class="login-layout"><section class="login-about">
+<div class="login-about-brand"><img src="/CapeTown.png" alt="CapeTown"><span>CapeTown</span></div><span class="login-eyebrow">RESTAURANT EXPERIENCE PLATFORM</span>
+<h1>Every visit has a story. Listen to every guest.</h1><p>CapeTown brings customer feedback, team performance and guest communication together in one secure workspace.</p>
+<div class="login-feature"><i class="fas fa-chart-line"></i><span><strong>Understand every experience</strong><small>Turn feedback into practical service insights.</small></span></div>
+<div class="login-feature"><i class="fas fa-comments"></i><span><strong>Stay connected</strong><small>Reach guests who choose to hear from CapeTown.</small></span></div>
+<div class="login-feature"><i class="fas fa-shield-halved"></i><span><strong>Private administration</strong><small>Manage restaurant information and access securely.</small></span></div>
+</section><div class="login-card"><div class="login-logo"><img src="/CapeTown.png" alt="CapeTown" style="width:64px;height:64px;object-fit:contain" onerror="this.parentElement.textContent='A'"></div>
+<h2>Welcome back</h2><p>Sign in to your CapeTown workspace</p><form id="loginForm" autocomplete="off">
+<div class="input-group"><label for="loginEmail">Administrator email</label><input type="email" id="loginEmail" placeholder="name@example.com" autocomplete="username" required></div>
+<div class="input-group"><label for="loginPassword">Password</label><input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required></div>
+<button type="submit" id="loginBtn"><span id="loginBtnText">Sign In</span></button><div class="login-error" id="loginError" role="alert"></div></form>
+<div class="login-footer">Protected CapeTown administration · Secure sign-in</div></div></div></div>
+<div class="admin-page" id="adminPage" style="display:none;">
+        <aside class="admin-sidebar">
+            <div class="page-header">
+                <h1><img src="/CapeTown.png" alt="CapeTown" style="height: 28px; width: auto; vertical-align: middle; margin-right: 8px;" onerror="this.style.display='none'"><span class="logo">CapeTown</span></h1>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+            <button type="button" class="admin-mobile-menu" id="adminMobileMenu" aria-controls="adminTabs" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span></button>
+            <div class="tabs" id="adminTabs">
+                <button class="active" data-tab="tabDashboard">Dashboard</button>
+                <button data-tab="tabServers">Servers</button>
+                <button data-tab="tabMenu">Digital Menu</button>
+                <button data-tab="tabMenuOrders">Menu Orders</button>
+                <button data-tab="tabQuestions">Questions</button>
+                <button data-tab="tabFeedback">Feedback</button>
+                <button data-tab="tabCustomers">Customers</button>
+                <button data-tab="tabQRCodes">Feedback QR Code</button>
+                <button data-tab="tabCampaigns">Customer Messages</button>
+                <button data-tab="tabReports">Reports</button>
+                <button data-tab="tabSettings">Account Security</button>
+            </div>
+            <a class="CapeTown-server-kiosk-link" href="/server.html" target="_blank" rel="noopener"><i class="fas fa-tablet-alt"></i> Open Server iPad Dashboard ↗</a>
+
+        </aside>
+        <main class="admin-main">
+            <!-- Tab Content -->
+            <div id="tabDashboard" class="tab-content active">
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-item"><strong>Total Feedback</strong><div class="value" id="totalFeedback">0</div></div>
+                    <div class="stat-item"><strong>Restaurant Rating</strong><div class="value" id="avgRest">⭐ 0</div></div>
+                <div class="stat-item"><strong>Server Rating</strong><div class="value" id="avgServer">⭐ 0</div></div>
+                <div class="stat-item"><strong>Today's Feedback</strong><div class="value" id="todayFeedback">0</div></div>
+                <div class="stat-item"><strong>Positive</strong><div class="value" id="positivePct">0%</div></div>
+                <div class="stat-item"><strong>Negative</strong><div class="value" id="negativePct">0%</div></div>
+            </div>
+            <section class="CapeTown-dashboard-hero">
+                <div><span class="CapeTown-dashboard-kicker">YOUR RESTAURANT AT A GLANCE</span><h2>Good day, welcome back.</h2><p>Here is what is happening across your guest experience today.</p></div>
+                <div class="CapeTown-dashboard-date"><i class="far fa-calendar-alt"></i><span id="CapeTownDashboardDate">Today's overview</span></div>
+            </section>
+            <section class="CapeTown-quick-actions" aria-label="Quick actions">
+                <button type="button" data-tab="tabFeedback"><i class="fas fa-comment-dots"></i><span><strong>Review feedback</strong><small>Read guest experiences</small></span><i class="fas fa-arrow-right"></i></button>
+                <button type="button" data-tab="tabCustomers"><i class="fas fa-users"></i><span><strong>Customers</strong><small>Find and contact guests</small></span><i class="fas fa-arrow-right"></i></button>
+                <button type="button" data-tab="tabCampaigns"><i class="fas fa-paper-plane"></i><span><strong>Send an update</strong><small>Reach subscribed guests</small></span><i class="fas fa-arrow-right"></i></button>
+                <button type="button" data-tab="tabQRCodes"><i class="fas fa-qrcode"></i><span><strong>Feedback QR</strong><small>Open your restaurant code</small></span><i class="fas fa-arrow-right"></i></button>
+            </section>
+            <div class="recent-card CapeTown-recent-feedback">
+                <div class="CapeTown-section-heading"><div><span class="CapeTown-dashboard-kicker">LATEST GUEST VOICES</span><h3>Recent feedback</h3></div><button type="button" class="CapeTown-text-action" data-tab="tabFeedback">View all <i class="fas fa-arrow-right"></i></button></div>
+                <ul class="recent-list" id="recentFeedback"></ul>
+            </div>
+        </div>
+
+        <div id="tabServers" class="tab-content">
+            <button class="btn-add" id="addServerBtn"><i class="fas fa-plus"></i> Add Server</button>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>Rank</th><th>Name</th><th>Status</th><th>Rating</th><th>Actions</th></tr></thead>
+                    <tbody id="serversTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="tabMenuOrders" class="tab-content"><section class="recent-card CapeTown-menu-admin"><span class="CapeTown-section-kicker">LIVE SERVICE QUEUE · SALES REGISTER</span><h2>Customer orders & sold goods</h2><p>When the server scans the customer's QR code, the complete order and total are displayed here. The server confirms the sale after receiving the order/payment.</p><div class="stats-grid" style="margin:18px 0"><div class="stat-item"><strong>Completed sales</strong><div class="value" id="soldOrderCount">0</div></div><div class="stat-item"><strong>Total sales amount</strong><div class="value" id="soldOrderTotal">0 RWF</div></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn-add" type="button" id="refreshMenuOrders">Refresh orders</button><button class="btn-add" type="button" id="downloadSoldSheet"><i class="fas fa-file-csv"></i> Download sold goods sheet</button><button class="btn-add" type="button" id="deleteSoldGoods" style="background:#b42318"><i class="fas fa-trash"></i> Delete all sold goods</button></div><h3 style="margin:22px 0 8px">Orders and sales</h3><div id="menuOrdersList" class="menu-admin-list" style="margin-top:16px"></div></section></div>
+<div id="tabQuestions" class="tab-content">
+            <button class="btn-add" id="addQuestionBtn"><i class="fas fa-plus"></i> Add Question</button>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>Text</th><th>Category</th><th>Type</th><th>Active</th><th>Required</th><th>Order</th><th>Actions</th></tr></thead>
+                    <tbody id="questionsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+         <div id="tabFeedback" class="tab-content">
+             <section class="CapeTown-feedback-intro">
+               <span class="CapeTown-section-kicker">GUEST VOICE · EVERY VISIT MATTERS</span>
+               <h2>Customer feedback</h2>
+               <p>Read each guest experience, understand their mood, and open the details when you need ratings or actions.</p>
+             </section>
+             <div id="feedbackTableBody" class="CapeTown-feedback-cards" aria-live="polite"></div>
+         </div>
+
+         <div id="tabCustomers" class="tab-content"><section class="recent-card"><h2>Customer directory</h2><p style="color:#6b7280;margin:8px 0 18px">Search guest details, check subscription status, or call them directly.</p>
+<section class="CapeTown-whatsapp-card">
+<div class="CapeTown-whatsapp-head"><div><span class="CapeTown-section-kicker">CUSTOMER COMMUNITY</span><h3>WhatsApp customer group</h3><p>Create your group in WhatsApp, save its invite link here, then invite customers individually with their permission.</p></div><span class="CapeTown-wa-mark">◉</span></div>
+<label>WhatsApp group invite link<input id="CapeTownWhatsAppGroupLink" type="url" placeholder="https://chat.whatsapp.com/…" autocomplete="url"></label>
+<div class="CapeTown-wa-actions"><button type="button" class="btn-add" id="saveWhatsAppGroupLink">Save group link</button><button type="button" class="btn-add" id="openWhatsAppGroup" disabled>Open WhatsApp group</button><button type="button" class="btn-add" id="copyWhatsAppNumbers">Copy customer numbers</button></div>
+<p class="CapeTown-wa-note">WhatsApp does not let ordinary websites create groups or silently add members. Create the group in WhatsApp, paste its invite link above, and use each customer's Invite button. Only invite people who have agreed to receive WhatsApp messages.</p>
+</section>
+<label class="CapeTown-search-label">Search customers<input id="customerDirectorySearch" type="search" placeholder="Search name, email or phone…" autocomplete="off"></label>
+<div class="table-wrapper"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Updates</th><th>Date Added</th><th>Contact / Actions</th></tr></thead><tbody id="customersTableBody"></tbody></table></div></section></div>
+<div id="tabQRCodes" class="tab-content"><section class="recent-card CapeTown-common-qr"><span class="CapeTown-section-kicker">ONE CODE · EVERY GUEST</span><h2>Restaurant feedback QR code</h2>
+<p>Use this single QR code on tables, receipts, menus and at the entrance. Every scan opens the CapeTown welcome page; guests choose a server only after tapping Start Feedback.</p>
+<div class="CapeTown-common-qr-card"><img src="/CapeTown.png" alt="CapeTown logo" class="CapeTown-common-qr-logo"><div id="commonQrImage" class="CapeTown-common-qr-image"></div><strong>SCAN TO SHARE YOUR EXPERIENCE</strong><a id="commonQrUrl" href="/" target="_blank" rel="noopener">Open feedback page</a></div>
+<div class="CapeTown-qr-actions"><button class="btn-add" id="generateQrsBtn" type="button">Refresh QR code</button><button class="btn-add" id="printQrsBtn" type="button">Print common QR code</button></div>
+<p class="CapeTown-qr-note"><i class="fas fa-shield-alt"></i> For stronger protection, display a short rotating venue code near the QR code or provide it on receipts.</p></section></div>
+<div id="tabCampaigns" class="tab-content"><section class="recent-card"><h2>Send a message to guests</h2>
+<p style="color:#6b7280;margin:8px 0 18px">Send a direct email to one address, or send a broadcast to customers who opted in to CapeTown updates. Email delivery requires configured Mailjet credentials.</p>
+<div class="stats-grid" style="margin-bottom:18px"><div class="stat-item"><strong>Subscribed email contacts</strong><div class="value" id="eligibleCampaignCount">—</div></div><div class="stat-item"><strong>All collected email addresses</strong><div class="value" id="collectedCampaignCount">—</div></div><div class="stat-item"><strong>Email provider</strong><div class="value" style="font-size:1rem">Mailjet</div></div></div>
+<form id="campaignForm" class="CapeTown-message-form"><label>Send to<select id="campaignRecipientMode"><option value="all">All subscribed customers</option><option value="single">One subscribed customer</option><option value="manual">Enter one email address</option></select></label>
+<div id="campaignCustomerPicker" class="CapeTown-customer-picker" hidden><label>Find customer<input id="campaignCustomerSearch" type="search" placeholder="Search name, email or phone…"></label><label>Select customer<select id="campaignCustomerId"><option value="">Choose a subscribed customer</option></select></label><p id="campaignCustomerHint">Only customers who subscribed to CapeTown updates can receive messages.</p></div><div id="campaignManualPicker" class="CapeTown-customer-picker" hidden><label>Customer email address<input id="campaignManualEmail" type="email" autocomplete="email" placeholder="customer@example.com"></label><p>This sends one direct email to the address you enter. It does not add the address to the marketing list.</p></div>
+<label>Email subject<input id="campaignSubject" maxlength="140" required placeholder="A message from CapeTown"></label><label>Message<textarea id="campaignMessage" minlength="10" maxlength="5000" rows="6" required placeholder="Write your message to the customer…"></textarea></label>
+<label class="CapeTown-message-confirm"><input type="checkbox" id="campaignConfirm" required> I confirm that this message is appropriate and the selected recipients have subscribed.</label><button class="btn-add" type="submit" id="sendCampaignBtn">Send message</button></form>
+<h3 style="margin:26px 0 10px">Recent messages</h3><div class="table-wrapper"><table><thead><tr><th>Subject</th><th>Sent</th><th>Failed</th><th>Status</th><th>Date</th></tr></thead><tbody id="campaignHistoryBody"><tr><td colspan="5">No messages yet</td></tr></tbody></table></div></section></div>
+<div id="tabMenu" class="tab-content">
+<section class="recent-card CapeTown-menu-admin"><span class="CapeTown-section-kicker">CapeTown DIGITAL MENU</span><h2>Menu categories</h2><p>Create and manage the categories customers can browse.</p>
+<form id="menuCategoryForm" class="CapeTown-message-form"><input type="hidden" id="menuCategoryId"><label>Category name<input id="menuCategoryName" required placeholder="Main dishes"></label><label>Description<input id="menuCategoryDescription" placeholder="Optional description"></label><div><button class="btn-add" type="submit" id="saveMenuCategory">Add category</button><button class="btn-add" type="button" id="cancelMenuCategory" hidden>Cancel</button></div></form><div id="menuCategoriesList" class="menu-admin-list"></div></section>
+<section class="recent-card CapeTown-menu-admin"><span class="CapeTown-section-kicker">PRODUCT CATALOGUE</span><h2>Menu products</h2><p>Add products with names, prices, descriptions and optional photos.</p>
+<form id="menuProductForm" class="CapeTown-message-form"><input type="hidden" id="menuProductId"><label>Product name<input id="menuProductName" required placeholder="Grilled chicken"></label><label>Price (RWF)<input id="menuProductPrice" type="number" min="0" step="1" required></label><label>Category<select id="menuProductCategory" required><option value="">Create a category first</option></select></label><label>Description<textarea id="menuProductDescription" rows="2"></textarea></label><label>Product image URL<input id="menuProductImage" type="url" placeholder="https://example.com/product-photo.jpg"></label><label>Or upload an image from your device<input id="menuProductImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+<div class="CapeTown-product-image-preview-wrap" aria-live="polite"><img id="menuProductImagePreview" class="wiki-image-preview" alt="Product image preview"><div id="productImagePreviewStatus" class="wiki-image-status">Enter an HTTPS image URL to preview the product photo before publishing.</div></div><div class="CapeTown-product-publish-actions" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0 4px;border-top:1px solid #e5ebe5"><button class="btn-add" type="submit" id="saveMenuProduct" data-publish="true" style="background:linear-gradient(135deg,#1d6847,#12452f);margin:0;min-height:48px;font-size:1rem;padding:12px 22px"><i class="fas fa-cloud-upload-alt"></i> Publish product</button><button class="btn-add" type="submit" id="saveMenuProductDraft" data-publish="false" style="background:#64748b;margin:0;min-height:48px">Save as draft</button><button class="btn-add" type="button" id="cancelMenuProduct" hidden>Cancel</button><span style="flex-basis:100%;font-size:.82rem;color:#647568">Published products appear on the customer menu. Drafts stay hidden until published.</span></div></form><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0"><button class="btn-add" type="button" id="publishAllMenuProductsBtn" style="background:#16804a;margin:0"><i class="fas fa-globe"></i> Publish all products to customer menu</button><span id="publishAllMenuProductsStatus" role="status" aria-live="polite" style="font-size:.85rem;color:#52675a"></span></div><div id="menuProductsList" class="menu-admin-list"></div></section></div><div id="tabSettings" class="tab-content"><section class="recent-card CapeTown-security-card"><span class="CapeTown-section-kicker">ADMINISTRATOR SECURITY</span><h2>Update login details</h2><p>Confirm your current password before changing your administrator email or password.</p>
+<form id="adminCredentialsForm" class="CapeTown-message-form"><label>Current password<input type="password" id="adminCurrentPassword" autocomplete="current-password" required></label>
+<label>New administrator email (optional)<input type="email" id="adminNewEmail" autocomplete="email" placeholder="new-email@example.com"></label>
+<label>New password (optional)<input type="password" id="adminNewPassword" minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label>
+<label>Confirm new password<input type="password" id="adminConfirmPassword" minlength="10" autocomplete="new-password" placeholder="Repeat new password"></label>
+<button class="btn-add" id="saveAdminCredentialsBtn" type="submit">Save secure login details</button><p id="adminCredentialsStatus" aria-live="polite"></p></form></section></div>
+<div id="tabReports" class="tab-content">
+            <div class="stats-grid" id="reportStats" style="margin-bottom: 24px;">
+                <div class="stat-item"><strong>Total Feedback</strong><div class="value" id="reportTotal">0</div></div>
+                <div class="stat-item"><strong>Avg Restaurant</strong><div class="value" id="reportAvgRest">⭐ 0</div></div>
+                <div class="stat-item"><strong>Avg Server</strong><div class="value" id="reportAvgServer">⭐ 0</div></div>
+                <div class="stat-item"><strong>Will Return</strong><div class="value" id="reportWillReturn" style="color:#16a34a;">0</div></div>
+                <div class="stat-item"><strong>Will Not Return</strong><div class="value" id="reportNotReturn" style="color:#dc2626;">0</div></div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; margin-bottom: 18px;">
+                <button id="downloadFullReportBtn" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; border: none; border-radius: 10px; padding: 12px 18px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px rgba(37,99,235,0.25);">
+                    ⬇ Download Full System Report
+                </button>
+            </div>
+
+            <div class="recent-card">
+                <h3>Server Performance</h3>
+                <table>
+                    <thead><tr><th>Rank</th><th></th><th>Worker</th><th>Total Stars</th></tr></thead>
+                    <tbody id="serverRankings"></tbody>
+                </table>
+            </div>
+
+            <div class="recent-card">
+                <h3>Category Performance</h3>
+                <table>
+                    <thead><tr><th>Category</th><th>Avg Rating</th><th>Responses</th></tr></thead>
+                    <tbody id="categoryRatings"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer style="text-align: center; padding: 24px; color: var(--gray-500); font-size: 0.9rem; border-top: 1px solid var(--gray-200); margin-top: 40px;">
+            If you have a problem with this system, <a href="https://mugisha-aime-kevin.web.app/" target="_blank" style="color: var(--primary); text-decoration: none; font-weight: 600;">click here to contact a developer</a>.
+        </footer>
+    </main>
+    </div>
+
+    <div id="confirmModal" class="confirm-modal-overlay">
+        <div class="confirm-modal">
+            <p id="confirmModalMessage">Are you sure?</p>
+            <div class="confirm-modal-actions">
+                <button class="btn-sm" id="confirmModalCancel">Cancel</button>
+                <button class="btn-sm danger" id="confirmModalConfirm">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="inputModal" class="confirm-modal-overlay">
+        <div class="confirm-modal">
+            <p id="inputModalMessage">Enter value</p>
+            <input type="text" id="inputModalField" style="width: 100%; padding: 10px 14px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm); font-size: 1rem; margin-bottom: 16px;" />
+            <div class="confirm-modal-actions">
+                <button class="btn-sm" id="inputModalCancel">Cancel</button>
+                <button class="btn-sm" id="inputModalConfirm">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alertModal" class="confirm-modal-overlay">
+        <div class="confirm-modal">
+            <p id="alertModalMessage">Alert</p>
+            <div class="confirm-modal-actions">
+                <button class="btn-sm" id="alertModalConfirm">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script>
+        const API_BASE = '/api';
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' }).then(registration => registration.update()).catch(() => {});
+            });
+        }
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('serveRateToken');
+            const headers = {
+                'Content-Type': 'application/json',
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            return headers;
+        }
+
+        async function apiFetch(endpoint, options) {
+            const config = {
+                headers: getAuthHeaders(),
+                credentials: 'include',
+                ...options,
+            };
+            const res = await fetch(`${API_BASE}${endpoint}`, config);
+            if (res.status === 401 && config.logoutOn401 !== false) {
+                logout();
+                throw new Error('Session expired. Please sign in again.');
+            }
+            const data = await res.json().catch(() => ({ error: 'Invalid response' }));
+            if (!res.ok) throw new Error(data.error || data.message || `HTTP ${res.status}`);
+            return data;
+        }
+
+        function hideAuthBootScreen() {
+            const boot = document.getElementById('authBootScreen');
+            if (boot) boot.style.display = 'none';
+        }
+
+        function showLogin() {
+            hideAuthBootScreen();
+            document.getElementById('loginOverlay').classList.remove('hidden');
+            document.getElementById('adminPage').style.display = 'none';
+        }
+
+        function showAdmin() {
+            hideAuthBootScreen();
+            document.getElementById('loginOverlay').classList.add('hidden');
+            document.getElementById('adminPage').style.display = 'flex';
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+            const btn = document.getElementById('loginBtn');
+            const btnText = document.getElementById('loginBtnText');
+            errorEl.textContent = '';
+            btn.disabled = true;
+            btnText.textContent = 'Signing in...';
+            try {
+                const data = await apiFetch('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password }),
+                    logoutOn401: false
+                });
+                if (data.token) {
+                    localStorage.setItem('serveRateToken', data.token);
+                    showAdmin();
+                    initAdmin();
+                }
+            } catch (err) {
+                errorEl.textContent = err.message || 'Login failed';
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Sign In';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('serveRateToken');
+            showLogin();
+        }
+
+        async function checkAuth() {
+            const token = localStorage.getItem('serveRateToken');
+            if (!token) {
+                showLogin();
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/auth/verify`, {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    credentials: 'include'
+                });
+                if (res.ok) {
+                    showAdmin();
+                    initAdmin();
+                } else {
+                    localStorage.removeItem('serveRateToken');
+                    showLogin();
+                }
+            } catch (err) {
+                localStorage.removeItem('serveRateToken');
+                showLogin();
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            login();
+        });
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            logout();
+        });
+
+        const dashboardDate = document.getElementById('CapeTownDashboardDate');
+        if (dashboardDate) dashboardDate.textContent = new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(new Date());
+        checkAuth();
+
+        function showToast(message, type) {
+            if (type === undefined) type = 'info';
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast toast-' + type;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(40px)';
+                toast.style.transition = '0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        let confirmModalResolve = null;
+        function showConfirmModal(message, confirmText) {
+            return new Promise((resolve) => {
+                confirmModalResolve = resolve;
+                document.getElementById('confirmModalMessage').textContent = message;
+                const confirmBtn = document.getElementById('confirmModalConfirm');
+                confirmBtn.textContent = confirmText || 'Confirm';
+                document.getElementById('confirmModal').classList.add('active');
+            });
+        }
+
+        document.getElementById('confirmModalCancel').addEventListener('click', () => {
+            document.getElementById('confirmModal').classList.remove('active');
+            if (confirmModalResolve) { confirmModalResolve(false); confirmModalResolve = null; }
+        });
+
+        document.getElementById('confirmModalConfirm').addEventListener('click', () => {
+            document.getElementById('confirmModal').classList.remove('active');
+            if (confirmModalResolve) { confirmModalResolve(true); confirmModalResolve = null; }
+        });
+
+        let inputModalResolve = null;
+        function showInputModal(message, defaultValue) {
+            return new Promise((resolve) => {
+                inputModalResolve = resolve;
+                document.getElementById('inputModalMessage').textContent = message;
+                const field = document.getElementById('inputModalField');
+                field.value = defaultValue || '';
+                document.getElementById('inputModal').classList.add('active');
+                setTimeout(() => field.focus(), 50);
+            });
+        }
+
+        document.getElementById('inputModalCancel').addEventListener('click', () => {
+            document.getElementById('inputModal').classList.remove('active');
+            if (inputModalResolve) { inputModalResolve(null); inputModalResolve = null; }
+        });
+
+        document.getElementById('inputModalConfirm').addEventListener('click', () => {
+            const field = document.getElementById('inputModalField');
+            const value = field.value.trim();
+            document.getElementById('inputModal').classList.remove('active');
+            if (inputModalResolve) { inputModalResolve(value || null); inputModalResolve = null; }
+        });
+
+        document.getElementById('inputModalField').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('inputModalConfirm').click();
+            } else if (e.key === 'Escape') {
+                document.getElementById('inputModalCancel').click();
+            }
+        });
+
+        let alertModalResolve = null;
+        function showAlertModal(message) {
+            return new Promise((resolve) => {
+                alertModalResolve = resolve;
+                document.getElementById('alertModalMessage').textContent = message;
+                document.getElementById('alertModal').classList.add('active');
+            });
+        }
+
+        document.getElementById('alertModalConfirm').addEventListener('click', () => {
+            document.getElementById('alertModal').classList.remove('active');
+            if (alertModalResolve) { alertModalResolve(true); alertModalResolve = null; }
+        });
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Init admin
+        async function initAdmin() {
+            setupTabs();
+            renderTab('tabDashboard');
+        }
+
+        // Tab switching
+        function setupTabs() {
+            document.querySelectorAll('#adminTabs button[data-tab]').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('#adminTabs button[data-tab]').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    document.getElementById(this.dataset.tab).classList.add('active');
+                    renderTab(this.dataset.tab);
+                });
+            });
+            document.querySelectorAll('.CapeTown-quick-actions button[data-tab], .CapeTown-text-action[data-tab]').forEach(action => {
+                action.addEventListener('click', () => {
+                    const target = document.querySelector('#adminTabs button[data-tab="' + action.dataset.tab + '"]');
+                    if (target) target.click();
+                });
+            });
+        }
+
+        async function renderTab(tabId) {
+            const container = document.getElementById(tabId);
+            if (!container) return;
+            try {
+                if (tabId === 'tabDashboard') await renderDashboard();
+                else if (tabId === 'tabServers') await renderServers();
+                else if (tabId === 'tabMenu') await renderMenuAdmin();
+                else if (tabId === 'tabMenuOrders') await renderMenuOrders();
+                else if (tabId === 'tabQuestions') await renderQuestions();
+                else if (tabId === 'tabFeedback') await renderFeedback();
+                else if (tabId === 'tabCustomers') await renderCustomers();
+                else if (tabId === 'tabCampaigns') await renderCampaigns();
+                else if (tabId === 'tabReports') await renderReports();
+            } catch (err) {
+                showToast(err.message || 'Failed to load data', 'error');
+            }
+        }
+
+        async function loadMenuOrderRows(){return await apiFetch('/admin/menu/orders?_='+Date.now())}
+        let cachedMenuOrderRows=[];
+        async function renderMenuOrders(){
+          const rows=await loadMenuOrderRows();cachedMenuOrderRows=rows;
+          const sold=rows.filter(o=>o.status==='completed');
+          document.getElementById('soldOrderCount').textContent=sold.length.toLocaleString();
+          document.getElementById('soldOrderTotal').textContent=sold.reduce((n,o)=>n+Number(o.totalAmount||0),0).toLocaleString()+' RWF';
+          const host=document.getElementById('menuOrdersList');
+          host.innerHTML=rows.length?rows.map(o=>'<article class="menu-admin-row" style="align-items:flex-start"><div style="flex:1"><strong>Order #'+escapeHtml(o.id.slice(-6).toUpperCase())+' · '+escapeHtml(o.serverName)+'</strong><small>'+new Date(o.createdAt).toLocaleString()+' · '+escapeHtml(o.status.toUpperCase())+'</small><div style="margin-top:9px">'+o.items.map(x=>'<div>'+escapeHtml(String(x.quantity))+' × '+escapeHtml(x.name)+' — '+Number(x.lineTotal).toLocaleString()+' RWF</div>').join('')+'</div><strong style="margin-top:9px">Total: '+Number(o.totalAmount).toLocaleString()+' RWF</strong></div><div class="menu-admin-actions"><select data-order-status="'+escapeHtml(o.id)+'" aria-label="Order status"><option value="pending" '+(o.status==='pending'?'selected':'')+'>Pending</option><option value="accepted" '+(o.status==='accepted'?'selected':'')+'>Accepted</option><option value="completed" '+(o.status==='completed'?'selected':'')+'>Completed / Sold</option><option value="cancelled" '+(o.status==='cancelled'?'selected':'')+'>Cancelled</option></select></div></article>').join(''):'<div class="menu-admin-empty">No customer orders have been submitted yet.</div>';
+          host.querySelectorAll('[data-order-status]').forEach(sel=>sel.addEventListener('change',async()=>{try{await apiFetch('/admin/menu/orders/'+encodeURIComponent(sel.dataset.orderStatus),{method:'PATCH',body:JSON.stringify({status:sel.value})});showToast('Order status updated','success');await renderMenuOrders()}catch(e){showToast(e.message,'error')}}));
+        }
+        function downloadSoldGoodsSheet(){
+          const sold=cachedMenuOrderRows.filter(o=>o.status==='completed');
+          if(!sold.length){showToast('There are no completed sales to download yet.','error');return}
+          const cells=[['Order ID','Date','Product','Quantity','Unit price (RWF)','Line total (RWF)','Order total (RWF)','Status']];
+          sold.forEach(o=>(o.items||[]).forEach(x=>cells.push([o.id,new Date(o.createdAt).toLocaleString(),x.name,x.quantity,x.unitPrice,x.lineTotal,o.totalAmount,'Sold'])));
+          const csv=cells.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+          const blob=new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='CapeTown-sold-goods-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+        }
+        document.getElementById('downloadSoldSheet').addEventListener('click',downloadSoldGoodsSheet);
+        document.getElementById('deleteSoldGoods').addEventListener('click',async()=>{const sold=cachedMenuOrderRows.filter(o=>o.status==='completed');if(!sold.length){showToast('There are no completed sales to delete.','error');return}if(!confirm('Permanently delete all '+sold.length+' completed sales and their sold-item details? This cannot be undone. Download the sales sheet first if you need a record.'))return;const button=document.getElementById('deleteSoldGoods');button.disabled=true;try{const result=await apiFetch('/admin/menu/orders/completed',{method:'DELETE'});showToast((result.deletedCount||0)+' completed sales deleted','success');await renderMenuOrders()}catch(e){showToast(e.message,'error')}finally{button.disabled=false}});
+        document.getElementById('refreshMenuOrders').addEventListener('click',()=>renderMenuOrders().catch(e=>showToast(e.message,'error')));
+        let menuAdminCategories = [], menuAdminProducts = [];
+        async function renderMenuAdmin(){
+          [menuAdminCategories,menuAdminProducts]=await Promise.all([apiFetch('/admin/menu/categories'),apiFetch('/admin/menu/products?_refresh='+Date.now())]);
+          const sel=document.getElementById('menuProductCategory');sel.innerHTML='<option value="">Select category</option>'+menuAdminCategories.map(c=>'<option value="'+escapeHtml(c.id)+'">'+escapeHtml(c.name)+'</option>').join('');
+          document.getElementById('menuCategoriesList').innerHTML=menuAdminCategories.length?menuAdminCategories.map(c=>'<div class="menu-admin-row"><div><strong>'+escapeHtml(c.name)+'</strong><small>'+escapeHtml(c.description||'')+'</small></div><div class="menu-admin-actions"><button type="button" data-cat-edit="'+escapeHtml(c.id)+'">Edit</button><button type="button" class="delete" data-cat-del="'+escapeHtml(c.id)+'">Delete</button></div></div>').join(''):'<div class="menu-admin-empty">No categories yet.</div>';
+          document.getElementById('menuProductsList').innerHTML=menuAdminProducts.length?menuAdminProducts.map(p=>'<div class="menu-admin-row"><div class="menu-admin-product-info">'+(p.image_url?'<img class="menu-admin-product-thumb" src="'+escapeHtml(p.image_url)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+'<span><strong>'+escapeHtml(p.name)+' · '+Number(p.price).toLocaleString()+' RWF</strong><small>'+escapeHtml((menuAdminCategories.find(c=>c.id===p.category_id)||{}).name||'')+' · '+(p.available?'<span style="color:#16804a;font-weight:700">Published · visible to customers</span>':'<span style="color:#b45309;font-weight:700">Draft · hidden from customers</span>')+'</small></span></div><div class="menu-admin-actions">'+(p.available?'':'<button type="button" class="success" data-prod-publish="'+escapeHtml(p.id)+'">Publish</button>')+'<button type="button" data-prod-edit="'+escapeHtml(p.id)+'">Edit</button><button type="button" class="delete" data-prod-del="'+escapeHtml(p.id)+'">Delete</button></div></div>').join(''):'<div class="menu-admin-empty">No products yet.</div>';
+          document.querySelectorAll('[data-cat-edit]').forEach(b=>b.onclick=()=>{const c=menuAdminCategories.find(x=>x.id===b.dataset.catEdit);document.getElementById('menuCategoryId').value=c.id;document.getElementById('menuCategoryName').value=c.name;document.getElementById('menuCategoryDescription').value=c.description||'';document.getElementById('saveMenuCategory').textContent='Save category';document.getElementById('cancelMenuCategory').hidden=false;});
+          document.querySelectorAll('[data-cat-del]').forEach(b=>b.onclick=async()=>{if(!(await showConfirmModal('Delete this category? Products must be moved or deleted first.','Delete category')))return;try{await apiFetch('/admin/menu/categories/'+encodeURIComponent(b.dataset.catDel),{method:'DELETE'});await renderMenuAdmin();showToast('Category deleted','success')}catch(e){showToast(e.message,'error')}});
+          document.querySelectorAll('[data-prod-edit]').forEach(b=>b.onclick=()=>{const p=menuAdminProducts.find(x=>x.id===b.dataset.prodEdit);document.getElementById('menuProductId').value=p.id;document.getElementById('menuProductName').value=p.name;document.getElementById('menuProductPrice').value=p.price;document.getElementById('menuProductCategory').value=p.category_id;document.getElementById('menuProductDescription').value=p.description||'';document.getElementById('menuProductImage').value=p.image_url||'';updateProductImagePreview(p.image_url||'');document.getElementById('saveMenuProduct').innerHTML='<i class="fas fa-cloud-upload-alt"></i> Publish changes';document.getElementById('saveMenuProductDraft').hidden=false;document.getElementById('cancelMenuProduct').hidden=false;});
+          document.querySelectorAll('[data-prod-del]').forEach(b=>b.onclick=async()=>{if(!(await showConfirmModal('Delete this product?','Delete product')))return;try{await apiFetch('/admin/menu/products/'+encodeURIComponent(b.dataset.prodDel),{method:'DELETE'});menuAdminProducts=menuAdminProducts.filter(p=>p.id!==b.dataset.prodDel);await renderMenuAdmin();showToast('Product deleted permanently','success')}catch(e){showToast(e.message,'error')}});
+          document.querySelectorAll('[data-prod-publish]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Publishing…';try{await apiFetch('/admin/menu/products/'+encodeURIComponent(b.dataset.prodPublish)+'/publish',{method:'PATCH',body:JSON.stringify({available:true})});await renderMenuAdmin();showToast('Product published and visible to customers','success')}catch(e){b.disabled=false;b.textContent='Publish';showToast(e.message,'error')}});
+        }
+        document.getElementById('publishAllMenuProductsBtn').addEventListener('click',async()=>{const status=document.getElementById('publishAllMenuProductsStatus');const button=document.getElementById('publishAllMenuProductsBtn');if(!(await showConfirmModal('Publish every saved menu product so customers can see it?','Publish all')))return;button.disabled=true;status.textContent='Publishing products…';try{const result=await apiFetch('/admin/menu/products/publish-all',{method:'POST',body:JSON.stringify({})});await renderMenuAdmin();status.textContent=result.published+' products are now published.';showToast(result.published+' products published to the customer menu','success')}catch(error){status.textContent=error.message||'Could not publish products.';showToast(status.textContent,'error')}finally{button.disabled=false;}});
+        function resetMenuCategory(){document.getElementById('menuCategoryForm').reset();document.getElementById('menuCategoryId').value='';document.getElementById('saveMenuCategory').textContent='Add category';document.getElementById('cancelMenuCategory').hidden=true}
+        function resetMenuProduct(){document.getElementById('menuProductForm').reset();productImageFile.value='';updateProductImagePreview('');document.getElementById('menuProductId').value='';document.getElementById('saveMenuProduct').innerHTML='<i class="fas fa-cloud-upload-alt"></i> Publish product';document.getElementById('saveMenuProductDraft').hidden=false;document.getElementById('cancelMenuProduct').hidden=true}
+        document.getElementById('menuCategoryForm').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('menuCategoryId').value;const body={name:document.getElementById('menuCategoryName').value,description:document.getElementById('menuCategoryDescription').value};try{await apiFetch('/admin/menu/categories'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});resetMenuCategory();await renderMenuAdmin();showToast('Category saved','success')}catch(err){showToast(err.message,'error')}});
+
+        const productImageInput=document.getElementById('menuProductImage');
+        const productImagePreview=document.getElementById('menuProductImagePreview');
+        const productImagePreviewStatus=document.getElementById('productImagePreviewStatus');
+        let productImageIsLoaded=false, productImageCheckToken=0;
+        function updateProductImagePreview(url){
+          const token=++productImageCheckToken;productImageIsLoaded=false;
+          productImagePreview.removeAttribute('src');productImagePreview.classList.remove('visible');
+          const value=String(url||'').trim();
+          if(!value){productImagePreviewStatus.textContent='Enter an HTTPS image URL to preview the product photo before publishing.';return;}
+          if(!/^https:\/\//i.test(value)){productImagePreviewStatus.textContent='Please use a secure HTTPS image URL.';return;}
+          productImageIsLoaded=true;
+          productImagePreviewStatus.textContent='Checking the image link through CapeTown when you save. Some image sites block browser previews, but CapeTown will import the actual image file.';
+          productImagePreview.onload=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.add('visible');productImagePreviewStatus.textContent='Image preview loaded. CapeTown will store its own copy when you save.';};
+          productImagePreview.onerror=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.remove('visible');productImagePreviewStatus.textContent='Browser preview is blocked by the image host. You can still save: CapeTown will try importing the image directly.';};
+          productImagePreview.src=value;
+        }
+        const productImageFile=document.getElementById('menuProductImageFile');
+        productImageFile.addEventListener('change',()=>{
+          const file=productImageFile.files&&productImageFile.files[0];if(!file)return;
+          if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>8*1024*1024){productImageFile.value='';showToast('Choose a JPG, PNG, WEBP or GIF image up to 8 MB.','error');return;}
+          const reader=new FileReader();reader.onload=()=>{productImagePreview.src=reader.result;productImagePreview.classList.add('visible');productImageIsLoaded=true;productImagePreviewStatus.textContent='Image ready · '+(file.size/1024/1024).toFixed(2)+' MB. CapeTown will store it when you save.';};reader.onerror=()=>showToast('Could not read this image file.','error');reader.readAsDataURL(file);
+        });
+        productImageInput.addEventListener('input',()=>{productImageFile.value='';updateProductImagePreview(productImageInput.value)});
+        productImageInput.addEventListener('change',()=>updateProductImagePreview(productImageInput.value));
+        document.getElementById('menuProductForm').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('menuProductId').value;const submitter=e.submitter;const shouldPublish=submitter&&submitter.dataset.publish!==undefined?submitter.dataset.publish==='true':true;let imageUrl=document.getElementById('menuProductImage').value.trim();const selectedImage=productImageFile.files&&productImageFile.files[0];if(!selectedImage&&!/^https:\/\//i.test(imageUrl)){showToast('Enter an HTTPS image URL or choose an image from your device.','error');return;}if(!selectedImage&&!productImageIsLoaded){updateProductImagePreview(imageUrl);showToast('Check the image link before saving.','error');return;}const body={name:document.getElementById('menuProductName').value.trim(),price:Number(document.getElementById('menuProductPrice').value),category_id:document.getElementById('menuProductCategory').value,description:document.getElementById('menuProductDescription').value.trim(),image_url:imageUrl,available:shouldPublish};const saveButton=document.getElementById('saveMenuProduct');const draftButton=document.getElementById('saveMenuProductDraft');saveButton.disabled=true;draftButton.disabled=true;const originalLabel=submitter?submitter.innerHTML:'';if(submitter)submitter.innerHTML='<i class="fas fa-spinner fa-spin"></i> '+(shouldPublish?'Publishing...':'Saving...');try{if(selectedImage){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(selectedImage)});const imported=await apiFetch('/admin/menu/images/upload',{method:'POST',body:JSON.stringify({dataUrl})});imageUrl=imported.image_url;}else{const imported=await apiFetch('/admin/menu/images/import',{method:'POST',body:JSON.stringify({url:imageUrl})});imageUrl=imported.image_url;}body.image_url=imageUrl;await apiFetch('/admin/menu/products'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});resetMenuProduct();await renderMenuAdmin();showToast(shouldPublish?'Product published and visible to customers':'Product saved as a hidden draft','success')}catch(err){showToast(err.message||'Could not save product. If the image website blocks importing, upload the image from your device.','error');productImagePreviewStatus.textContent=err.message||'Could not import this image. Upload the image from your device instead.'}finally{saveButton.disabled=false;draftButton.disabled=false;if(submitter&&submitter.isConnected)submitter.innerHTML=originalLabel|| (shouldPublish?'Publish product':'Save as draft')}});
+        document.getElementById('cancelMenuCategory').addEventListener('click',resetMenuCategory);document.getElementById('cancelMenuProduct').addEventListener('click',resetMenuProduct);
+        // ---- Dashboard ----
+        async function renderDashboard() {
+            const data = await apiFetch('/analytics/dashboard');
+            document.getElementById('totalFeedback').textContent = data.totalFeedback || 0;
+            document.getElementById('avgRest').textContent = '⭐ ' + (data.avgRestaurantRating || 0).toFixed(1);
+            document.getElementById('avgServer').textContent = '⭐ ' + (data.avgServerRating || 0).toFixed(1);
+            document.getElementById('todayFeedback').textContent = data.todayFeedback || 0;
+            document.getElementById('positivePct').textContent = (data.positivePercentage || 0) + '%';
+            document.getElementById('negativePct').textContent = (data.negativePercentage || 0) + '%';
+
+            const recent = document.getElementById('recentFeedback');
+            recent.innerHTML = (data.recentFeedback || []).slice(0, 5).map(f =>
+                `<li><span>${escapeHtml(f.serverName || 'Unknown')}</span><span>⭐ ${f.overallRating || 0} · ${new Date(f.createdAt).toLocaleString()}</span></li>`
+            ).join('');
+            if ((data.recentFeedback || []).length === 0) {
+                recent.innerHTML = '<li>No recent feedback</li>';
+            }
+        }
+
+        // ---- Servers ----
+        let serversData = [];
+        async function renderServers() {
+            const servers = await apiFetch('/servers');
+            serversData = servers;
+            const sorted = [...servers].sort((a, b) => (b.avgRating || 0) - (a.avgRating || 0));
+            const tbody = document.getElementById('serversTableBody');
+            tbody.innerHTML = sorted.map((s, idx) => {
+                const avg = s.avgRating || 0;
+                const fullStars = Math.floor(avg);
+                const halfStar = avg - fullStars >= 0.5;
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= fullStars) starsHtml += '★';
+                    else if (i === fullStars + 1 && halfStar) starsHtml += '★';
+                    else starsHtml += '☆';
+                }
+                return `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${escapeHtml(s.name)}</td>
+                    <td><span class="badge">${s.status}</span></td>
+                    <td style="color: #fbbf24; font-size: 1.1rem;">${starsHtml} <span style="color: #64748b; font-size: 0.85rem;">(${avg > 0 ? avg.toFixed(1) : '0'})</span></td>
+                    <td class="actions-cell">
+                        <button class="btn-sm" onclick="editServer('${s.id}')">Edit</button>
+                        <button class="btn-sm ${s.status === 'active' ? 'danger' : 'success'}" onclick="toggleServer('${s.id}')">${s.status === 'active' ? 'Deactivate' : 'Activate'}</button>
+                        <button class="btn-sm danger" onclick="deleteServer('${s.id}')">Delete</button>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        window.editServer = async (id) => {
+            const s = serversData.find(s => s.id === id);
+            if (!s) return;
+            const name = await showInputModal('Edit server name', s.name);
+            if (name) {
+                await apiFetch(`/servers/${id}`, { method: 'PUT', body: JSON.stringify({ name }) });
+                showToast('Server updated', 'success');
+                renderServers();
+            }
+        };
+
+        window.toggleServer = async (id) => {
+            const s = serversData.find(s => s.id === id);
+            if (s) {
+                const newStatus = s.status === 'active' ? 'inactive' : 'active';
+                await apiFetch(`/servers/${id}`, { method: 'PUT', body: JSON.stringify({ status: newStatus }) });
+                showToast('Server status updated', 'success');
+                renderServers();
+            }
+        };
+
+        window.deleteServer = async (id) => {
+            const confirmed = await showConfirmModal('Delete this server?');
+            if (confirmed) {
+                await apiFetch(`/servers/${id}`, { method: 'DELETE' });
+                showToast('Server deleted', 'success');
+                renderServers();
+            }
+        };
+
+        document.getElementById('addServerBtn').addEventListener('click', async () => {
+            const name = await showInputModal('Server name');
+            if (name) {
+                await apiFetch('/servers', { method: 'POST', body: JSON.stringify({ name }) });
+                showToast('Server created', 'success');
+                renderServers();
+            }
+        });
+
+        // ---- Questions ----
+        let questionsData = [];
+        async function renderQuestions() {
+            const questions = await apiFetch('/questions');
+            questionsData = questions;
+            const tbody = document.getElementById('questionsTableBody');
+            tbody.innerHTML = questions.sort((a, b) => (a.display_order || 0) - (b.display_order || 0)).map(q => `
+                <tr>
+                    <td>${escapeHtml(q.text)}</td>
+                    <td>${escapeHtml(q.category || 'General')}</td>
+                    <td>${escapeHtml(q.type)}</td>
+                    <td>${q.active ? '✅' : '❌'}</td>
+                    <td>${q.required ? 'Yes' : 'No'}</td>
+                    <td>${q.display_order || 0}</td>
+                    <td class="actions-cell">
+                        <button class="btn-sm" onclick="editQuestion('${q.id}')">Edit</button>
+                        <button class="btn-sm ${q.active ? 'danger' : 'success'}" onclick="toggleQuestion('${q.id}')">${q.active ? 'Deactivate' : 'Activate'}</button>
+                        <button class="btn-sm danger" onclick="deleteQuestion('${q.id}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.editQuestion = async (id) => {
+            const q = questionsData.find(q => q.id === id);
+            if (!q) return;
+            const text = await showInputModal('Edit question text', q.text);
+            if (text) {
+                await apiFetch(`/questions/${id}`, { method: 'PUT', body: JSON.stringify({ text }) });
+                showToast('Question updated', 'success');
+                renderQuestions();
+            }
+        };
+
+        window.toggleQuestion = async (id) => {
+            const q = questionsData.find(q => q.id === id);
+            if (q) {
+                await apiFetch(`/questions/${id}`, { method: 'PUT', body: JSON.stringify({ active: !q.active }) });
+                showToast('Question status updated', 'success');
+                renderQuestions();
+            }
+        };
+
+        window.deleteQuestion = async (id) => {
+            const confirmed = await showConfirmModal('Delete this question?');
+            if (confirmed) {
+                await apiFetch(`/questions/${id}`, { method: 'DELETE' });
+                showToast('Question deleted', 'success');
+                renderQuestions();
+            }
+        };
+
+        document.getElementById('addQuestionBtn').addEventListener('click', async () => {
+            const text = await showInputModal('Question text');
+            if (!text) return;
+            const type = await showInputModal('Type (star, yes_no, multiple_choice, text)', 'star');
+            if (!type) return;
+            const category = await showInputModal('Category', 'General');
+            if (!category) return;
+            const orderStr = await showInputModal('Question order (1 = first, use a high number like 100 for last)', '1');
+            if (orderStr === null) return;
+            const displayOrder = parseInt(orderStr, 10);
+            const required = await showConfirmModal('Is this question required?', 'Yes');
+            await apiFetch('/questions', {
+                method: 'POST',
+                body: JSON.stringify({
+                    text, type, category, required, active: true, displayOrder: isNaN(displayOrder) ? 1 : displayOrder,
+                    options: type === 'multiple_choice' ? ['Option 1', 'Option 2', 'Option 3'] : []
+                })
+            });
+            showToast('Question created', 'success');
+            renderQuestions();
+        });
+
+        // ---- Feedback ----
+        function analyseCustomerMood(feedback) {
+            const rating = Number(feedback.overallRating || 0);
+            const serverRating = Number(feedback.serverRating || 0);
+            const recommendation = String(feedback.recommendation || '').toLowerCase();
+            const words = [
+                feedback.comment || '',
+                ...(feedback.textAnswers || []).map(answer => answer.answer || '')
+            ].join(' ').toLowerCase();
+            const positiveWords = ['excellent','amazing','wonderful','great','good','friendly','helpful','delicious','love','perfect','clean','fast','welcoming','happy','best','thank'];
+            const negativeWords = ['bad','poor','slow','cold','rude','dirty','late','disappointed','terrible','worst','unfriendly','wrong','waited','overpriced','unhappy'];
+            const positiveHits = positiveWords.reduce((n, word) => n + (words.includes(word) ? 1 : 0), 0);
+            const negativeHits = negativeWords.reduce((n, word) => n + (words.includes(word) ? 1 : 0), 0);
+            let score = (rating ? (rating - 3) * 1.25 : 0) + (serverRating ? (serverRating - 3) * .45 : 0) + positiveHits * .45 - negativeHits * .65;
+            if (recommendation === 'yes') score += .8;
+            if (recommendation === 'no') score -= 1;
+            if (!rating && !serverRating && !words.trim()) return {emoji:'😐',label:'Not enough feedback',tone:'neutral'};
+            if (score >= 1.5) return {emoji:'😍',label:'Very happy',tone:'positive'};
+            if (score >= .35) return {emoji:'😊',label:'Happy',tone:'positive'};
+            if (score <= -1.5) return {emoji:'😠',label:'Very unhappy',tone:'negative'};
+            if (score <= -.35) return {emoji:'😟',label:'Unhappy',tone:'negative'};
+            return {emoji:'😐',label:'Neutral',tone:'neutral'};
+        }
+
+        async function renderFeedback() {
+            const data = await apiFetch('/feedback?limit=1000');
+            const items = data.items || [];
+            const tbody = document.getElementById('feedbackTableBody');
+            tbody.innerHTML = items.map(f => {
+                const mood = analyseCustomerMood(f);
+                let feedbackText = '';
+                if (f.textAnswers && f.textAnswers.length > 0) {
+                    feedbackText = f.textAnswers.map(ta => `<div style="margin-bottom:6px;"><strong style="color:#475569;">${escapeHtml(ta.questionText)}</strong><br>${escapeHtml(ta.answer)}</div>`).join('');
+                }
+                if (!feedbackText && f.comment) {
+                    feedbackText = `<div style="color:#475569;"><strong>Additional comments:</strong> ${escapeHtml(f.comment)}</div>`;
+                }
+                if (!feedbackText) feedbackText = '-';
+                const customerInfo = f.customerName 
+                    ? `<div style="font-weight:600; color:#0b1a33;">${escapeHtml(f.customerName)}</div><div style="font-size:0.8rem; color:#475569;">${escapeHtml(f.customerEmail || '')}${f.customerEmail && f.customerPhone ? '<br>' : ''}${escapeHtml(f.customerPhone || '')}</div>`
+                    : '<span style="color:#94a3b8;">Anonymous</span>';
+                const recommendation = f.recommendation === 'Yes' 
+                    ? '<span style="color:#16a34a; font-weight:600;">Will Return</span>' 
+                    : f.recommendation === 'No' 
+                        ? '<span style="color:#dc2626; font-weight:600;">Will Not Return</span>' 
+                        : '<span style="color:#94a3b8;">-</span>';
+                const overallRating = typeof f.overallRating === 'object' ? JSON.stringify(f.overallRating) : (f.overallRating || 0);
+                const serverRating = typeof f.serverRating === 'object' ? JSON.stringify(f.serverRating) : (f.serverRating || 0);
+                const customerName = f.customerName ? escapeHtml(f.customerName) : 'Anonymous guest';
+                const customerEmail = f.customerEmail ? escapeHtml(f.customerEmail) : 'Email not provided';
+                const customerPhone = f.customerPhone ? escapeHtml(f.customerPhone) : 'Phone number not provided';
+                const feedbackPlain = (f.textAnswers && f.textAnswers.length)
+                    ? f.textAnswers.map(ta => ta.answer || '').filter(Boolean).join(' · ')
+                    : (f.comment || '');
+                const thoughtText = feedbackPlain ? escapeHtml(feedbackPlain) : 'This guest did not leave a written comment.';
+                const dateText = f.createdAt && !Number.isNaN(new Date(f.createdAt).getTime()) ? new Date(f.createdAt).toLocaleDateString() : '—';
+                const returnLabel = f.recommendation === 'Yes' ? 'Will Return' : f.recommendation === 'No' ? 'Will Not Return' : 'Not answered';
+                const returnTone = f.recommendation === 'Yes' ? 'color:#267244' : f.recommendation === 'No' ? 'color:#b34a36' : 'color:#718076';
+                return `
+                    <article class="CapeTown-feedback-card">
+                      <div class="CapeTown-feedback-person">
+                        <h3>${customerName}</h3>
+                        <div class="CapeTown-feedback-contact CapeTown-feedback-mood-label mood-${mood.tone}">${mood.emoji} ${escapeHtml(mood.label)}</div>
+                      </div>
+                      <div class="CapeTown-feedback-top">
+                        <div class="CapeTown-feedback-mood" aria-label="${escapeHtml(mood.label)}">
+                          <span class="CapeTown-feedback-emoji" aria-hidden="true">${mood.emoji}</span>
+                          <div class="CapeTown-feedback-thought">${thoughtText}</div>
+                        </div>
+                        <span class="CapeTown-feedback-mood-label mood-${mood.tone}">${mood.emoji} ${escapeHtml(mood.label)}</span>
+                      </div>
+                      <div class="CapeTown-feedback-context">
+                        <span>♟ ${f.tableNumber ? 'Table ' + escapeHtml(f.tableNumber) : 'No table recorded'}</span>
+                        <span>♧ Server: ${escapeHtml(f.serverName || 'Unknown')}</span>
+                      </div>
+                      <details class="CapeTown-feedback-details">
+                        <summary>View ratings, return status &amp; actions</summary>
+                        <div class="CapeTown-feedback-detail-grid">
+                          <div class="CapeTown-feedback-detail"><small>Overall</small><strong>⭐ ${escapeHtml(String(overallRating))}</strong></div>
+                          <div class="CapeTown-feedback-detail"><small>Server Rating</small><strong>⭐ ${escapeHtml(String(serverRating))}</strong></div>
+                          <div class="CapeTown-feedback-detail"><small>Will Return</small><strong style="${returnTone}">${returnLabel}</strong></div>
+                          <div class="CapeTown-feedback-detail"><small>Phone number</small><strong>${customerPhone}</strong></div>
+                          <div class="CapeTown-feedback-detail"><small>Email</small><strong>${customerEmail}</strong></div>
+                          <div class="CapeTown-feedback-detail"><small>Date</small><strong>${escapeHtml(dateText)}</strong></div>
+                          <div class="CapeTown-feedback-detail CapeTown-feedback-full-comment"><small>Written Feedback</small><div class="CapeTown-feedback-comment-body">${feedbackText}</div></div>
+                        </div>
+                        <div class="CapeTown-feedback-actions"><button type="button" class="CapeTown-delete-record" data-delete-feedback="${escapeHtml(String(f.id))}">Delete feedback</button></div>
+                      </details>
+                    </article>
+                `;
+            }).join('');
+            if (items.length === 0) {
+                tbody.innerHTML = '<div class="CapeTown-feedback-empty">No customer feedback has been received yet.</div>';
+            }
+        }
+
+        document.getElementById('feedbackTableBody').addEventListener('click', async event => {
+            const button = event.target.closest('[data-delete-feedback]');
+            if (!button) return;
+            const id = button.dataset.deleteFeedback;
+            if (!(await showConfirmModal('Permanently delete this feedback and its answer records? This cannot be undone.','Delete feedback'))) return;
+            button.disabled = true;
+            try {
+                await apiFetch('/feedback/' + encodeURIComponent(id), { method: 'DELETE' });
+                showToast('Feedback deleted.', 'success');
+                await renderFeedback();
+            } catch (error) {
+                button.disabled = false;
+                showToast(error.message || 'Could not delete feedback.', 'error');
+            }
+        });
+
+        // ---- Reports ----
+        async function renderReports() {
+            const data = await apiFetch('/analytics/reports');
+            document.getElementById('reportTotal').textContent = data.totalFeedback || 0;
+            document.getElementById('reportAvgRest').textContent = '⭐ ' + (data.avgRestaurantRating || 0).toFixed(1);
+            document.getElementById('reportAvgServer').textContent = '⭐ ' + (data.avgServerRating || 0).toFixed(1);
+            document.getElementById('reportWillReturn').textContent = data.willReturn || 0;
+            document.getElementById('reportNotReturn').textContent = data.willNotReturn || 0;
+
+            const sr = document.getElementById('serverRankings');
+            sr.innerHTML = (data.serverRankings || []).map((s, i) => {
+                const rank = i + 1;
+                const CapeTownge = Number(s.avgRating || 0);
+                const reviews = Number(s.count || s.reviewCount || 0);
+                let icon = '👤';
+                if (CapeTownge >= 4.7 && reviews >= 3) icon = '👑';
+                else if (rank === 1) icon = '⭐';
+                else if (rank === 2) icon = '🥈';
+                else if (rank === 3) icon = '🥉';
+                const totalStars = s.totalStars || 0;
+                return `<tr><td>${rank}</td><td>${icon}</td><td>${escapeHtml(s.name)}</td><td>${totalStars} stars · ${CapeTownge.toFixed(1)}/5 (${reviews} ratings)</td></tr>`;
+            }).join('');
+            if ((data.serverRankings || []).length === 0) {
+                sr.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#999;">No server data</td></tr>';
+            }
+
+            const cr = document.getElementById('categoryRatings');
+            cr.innerHTML = (data.categoryRatings || []).map(c => `
+                <tr><td>${escapeHtml(c.category || 'Uncategorized')}</td><td>${(c.avgRating || 0).toFixed(1)}</td><td>${c.count}</td></tr>
+            `).join('');
+            if ((data.categoryRatings || []).length === 0) {
+                cr.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#999;">No category data</td></tr>';
+            }
+        }
+
+        document.getElementById('downloadFullReportBtn').addEventListener('click', async () => {
+            try {
+                const token = localStorage.getItem('serveRateToken');
+                const res = await fetch(`${API_BASE}/reports/download`, {
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    credentials: 'include'
+                });
+                if (!res.ok) {
+                    const data = await res.json().catch(() => ({ error: 'Failed to download full report' }));
+                    throw new Error(data.error || 'Failed to download full report');
+                }
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'full-system-report.pdf';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+                showToast('Full system report download started', 'success');
+            } catch (err) {
+                showToast(err.message || 'Failed to download report', 'error');
+            }
+        });
+
+        function generateTableQrs() {
+            const link = window.location.origin + '/';
+            const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=16&data=' + encodeURIComponent(link);
+            document.getElementById('commonQrImage').innerHTML = '<img src="' + qr + '" alt="CapeTown common restaurant feedback QR code">';
+            const url = document.getElementById('commonQrUrl'); url.href = link; url.textContent = link;
+        }
+        document.getElementById('generateQrsBtn').addEventListener('click',generateTableQrs);
+        document.getElementById('printQrsBtn').addEventListener('click',()=>{if(!document.getElementById('commonQrImage').querySelector('img'))generateTableQrs();window.print();});
+        generateTableQrs();
+
+        let adminCustomersCache = [];
+        function fillCampaignCustomerOptions(searchText = '') {
+            const select = document.getElementById('campaignCustomerId'), query = String(searchText || '').trim().toLowerCase();
+            const eligible = adminCustomersCache.filter(c => c.marketingConsent === true && !c.unsubscribedAt);
+            const filtered = eligible.filter(c => [c.name,c.email,c.phone].some(v => String(v || '').toLowerCase().includes(query)));
+            select.innerHTML = '<option value="">Choose a subscribed customer</option>' + filtered.map(c => '<option value="' + escapeHtml(String(c.id)) + '">' + escapeHtml(c.name || 'Customer') + ' — ' + escapeHtml(c.email || '') + '</option>').join('');
+            document.getElementById('campaignCustomerHint').textContent = eligible.length ? filtered.length + ' matching subscribed customer(s).' : 'No customers have subscribed to CapeTown email updates yet.';
+        }
+        async function renderCampaigns() {
+            const [customers,campaigns]=await Promise.all([apiFetch('/customers'),apiFetch('/campaigns')]);
+            adminCustomersCache = customers;
+            document.getElementById('eligibleCampaignCount').textContent=customers.filter(c=>c.marketingConsent===true&&!c.unsubscribedAt&&c.email).length;
+            document.getElementById('collectedCampaignCount').textContent=new Set(customers.map(c=>String(c.email||'').trim().toLowerCase()).filter(Boolean)).size;
+            fillCampaignCustomerOptions(document.getElementById('campaignCustomerSearch').value);
+            const tbody=document.getElementById('campaignHistoryBody');
+            tbody.innerHTML=campaigns.length?campaigns.map(c=>'<tr><td>'+escapeHtml(c.subject)+'</td><td>'+(c.sent||0)+'</td><td>'+(c.failed||0)+'</td><td>'+escapeHtml(c.status||'sent')+'</td><td>'+(c.createdAt?new Date(c.createdAt).toLocaleString():'—')+'</td></tr>').join(''):'<tr><td colspan="5" style="text-align:center;color:#888">No messages yet</td></tr>';
+        }
+        document.getElementById('campaignRecipientMode').addEventListener('change', event => { document.getElementById('campaignCustomerPicker').hidden = event.target.value !== 'single'; document.getElementById('campaignManualPicker').hidden = event.target.value !== 'manual'; });
+        document.getElementById('campaignCustomerSearch').addEventListener('input', event => fillCampaignCustomerOptions(event.target.value));
+        document.getElementById('adminCredentialsForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const currentPassword=document.getElementById('adminCurrentPassword').value;
+            const newEmail=document.getElementById('adminNewEmail').value.trim();
+            const newPassword=document.getElementById('adminNewPassword').value;
+            const confirmPassword=document.getElementById('adminConfirmPassword').value;
+            const status=document.getElementById('adminCredentialsStatus');
+            const button=document.getElementById('saveAdminCredentialsBtn');
+            if(!newEmail&&!newPassword){status.textContent='Enter a new email or password.';return;}
+            if(newPassword&&newPassword!==confirmPassword){status.textContent='New passwords do not match.';return;}
+            if(newPassword&&newPassword.length<10){status.textContent='Use at least 10 characters for the new password.';return;}
+            button.disabled=true;button.textContent='Saving…';status.textContent='';
+            try{
+                const result=await apiFetch('/auth/credentials',{method:'PUT',body:JSON.stringify({currentPassword,newEmail,newPassword})});
+                if(result.token)localStorage.setItem('serveRateToken',result.token);
+                document.getElementById('adminCredentialsForm').reset();
+                status.textContent='Login details updated successfully. Keep your new credentials safe.';
+                showToast('Administrator credentials updated.','success');
+            }catch(error){status.textContent=error.message||'Could not update login details.';showToast(status.textContent,'error');}
+            finally{button.disabled=false;button.textContent='Save secure login details';}
+        });
+
+        document.getElementById('campaignForm').addEventListener('submit',async event=>{
+            event.preventDefault(); const button=document.getElementById('sendCampaignBtn');
+            const mode=document.getElementById('campaignRecipientMode').value;
+            const customerId=mode==='single'?document.getElementById('campaignCustomerId').value:'';
+            const manualEmail=mode==='manual'?document.getElementById('campaignManualEmail').value.trim():'';
+            const count=Number(document.getElementById('eligibleCampaignCount').textContent);
+            if(mode==='single'&&!customerId)return showToast('Choose a subscribed customer first.','error');
+            if(mode==='manual'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(manualEmail))return showToast('Enter a valid customer email address.','error');
+            if(mode==='all'&&!count)return showToast('No opted-in email contacts are available.','error');
+            const target=mode==='single'?'the selected subscribed customer':mode==='manual'?manualEmail:'all '+count+' subscribed customers';
+            if(!(await showConfirmModal('Send this email to '+target+'?','Send email')))return;
+            button.disabled=true;button.textContent='Sending message…';
+            try {
+                const result=await apiFetch('/campaigns/send',{method:'POST',body:JSON.stringify({subject:document.getElementById('campaignSubject').value.trim(),message:document.getElementById('campaignMessage').value.trim(),customerId:customerId||undefined,recipientEmail:manualEmail||undefined})});
+                showToast('Message complete: '+result.sent+' sent, '+result.failed+' failed.',result.failed?'info':'success');
+                document.getElementById('campaignForm').reset();document.getElementById('campaignCustomerPicker').hidden=true;document.getElementById('campaignManualPicker').hidden=true;await renderCampaigns();
+            } catch(err){showToast(err.message||'Message failed','error');}
+            finally{button.disabled=false;button.textContent='Send message';}
+        });
+
+        // ---- Customers ----
+        async function renderCustomers() { adminCustomersCache = await apiFetch('/customers'); drawCustomerDirectory(); }
+        function drawCustomerDirectory() {
+            const query = String(document.getElementById('customerDirectorySearch').value || '').trim().toLowerCase();
+            const customers = adminCustomersCache.filter(c => [c.name,c.email,c.phone].some(v => String(v || '').toLowerCase().includes(query)));
+            const tbody = document.getElementById('customersTableBody');
+            tbody.innerHTML = customers.map(c => {
+                const phone = String(c.phone || '').replace(/[^+\d]/g, '');
+                return '<tr><td>' + escapeHtml(c.name || '') + '</td><td>' + escapeHtml(c.email || '—') + '</td><td>' + escapeHtml(c.phone || '') + '</td><td>' + (c.marketingConsent ? 'Subscribed' : 'Not subscribed') + '</td><td>' + (c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—') + '</td><td>' + (phone ? '<a class="CapeTown-call-link" href="tel:' + escapeHtml(phone) + '"><i class="fas fa-phone"></i> Call</a>' : '—') + ' <button type="button" class="CapeTown-invite-customer" data-invite-customer="' + escapeHtml(String(c.id)) + '" data-customer-name="' + escapeHtml(c.name || 'there') + '" data-customer-phone="' + escapeHtml(phone) + '">Invite to WhatsApp</button> <button type="button" class="CapeTown-delete-record" data-delete-customer="' + escapeHtml(String(c.id)) + '">Delete</button></td></tr>';
+            }).join('');
+            if (!customers.length) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">No customers found</td></tr>';
+        }
+        const WHATSAPP_GROUP_STORAGE_KEY = 'CapeTownWhatsAppGroupInviteLink';
+        function getWhatsAppGroupLink(){try{return localStorage.getItem(WHATSAPP_GROUP_STORAGE_KEY)||'';}catch(_){return '';}}
+        function validWhatsAppGroupLink(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='chat.whatsapp.com'&&u.pathname.length>5;}catch(_){return false;}}
+        function refreshWhatsAppGroupControls(){const link=getWhatsAppGroupLink();const input=document.getElementById('CapeTownWhatsAppGroupLink');const open=document.getElementById('openWhatsAppGroup');if(input&&document.activeElement!==input)input.value=link;if(open)open.disabled=!validWhatsAppGroupLink(link);}
+        document.getElementById('saveWhatsAppGroupLink').addEventListener('click',()=>{const value=document.getElementById('CapeTownWhatsAppGroupLink').value.trim();if(!validWhatsAppGroupLink(value))return showToast('Paste a valid https://chat.whatsapp.com/ group invite link.','error');localStorage.setItem(WHATSAPP_GROUP_STORAGE_KEY,value);refreshWhatsAppGroupControls();showToast('WhatsApp group invite link saved on this admin device.','success');});
+        document.getElementById('openWhatsAppGroup').addEventListener('click',()=>{const link=getWhatsAppGroupLink();if(validWhatsAppGroupLink(link))window.open(link,'_blank','noopener,noreferrer');});
+        document.getElementById('copyWhatsAppNumbers').addEventListener('click',async()=>{const numbers=adminCustomersCache.map(c=>String(c.phone||'').replace(/[^+\\d]/g,'')).filter(Boolean);if(!numbers.length)return showToast('No customer phone numbers are available.','info');try{await navigator.clipboard.writeText([...new Set(numbers)].join('\\n'));showToast(numbers.length+' customer number(s) copied.','success');}catch(_){showToast('Clipboard access is unavailable in this browser.','error');}});
+        refreshWhatsAppGroupControls();
+        document.getElementById('customerDirectorySearch').addEventListener('input', drawCustomerDirectory);
+        document.getElementById('customersTableBody').addEventListener('click', async event => {
+            const inviteButton = event.target.closest('[data-invite-customer]');
+            if(inviteButton){
+                const phone=String(inviteButton.dataset.customerPhone||'').replace(/[^+\\d]/g,'');
+                const name=inviteButton.dataset.customerName||'there';
+                const groupLink=getWhatsAppGroupLink();
+                if(!phone)return showToast('This customer has no valid phone number.','error');
+                if(!validWhatsAppGroupLink(groupLink))return showToast('Save your WhatsApp group invite link first.','error');
+                if(!(await showConfirmModal('Only continue if '+name+' has agreed to receive WhatsApp invitations. Open a WhatsApp message with the group invitation?','Open WhatsApp')))return;
+                const digits=phone.replace(/^\\+/,'');
+                const message='Hello '+name+', thank you for visiting CapeTown! You are invited to join our customer community on WhatsApp: '+groupLink+'\\n\\nYou can ignore this invitation if you do not wish to join.';
+                window.open('https://wa.me/'+digits+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+                return;
+            }
+            const button = event.target.closest('[data-delete-customer]');
+            if (!button) return;
+            const id = button.dataset.deleteCustomer;
+            if (!(await showConfirmModal('Permanently delete this customer’s saved contact information? Feedback entries will remain.','Delete contact'))) return;
+            button.disabled = true;
+            try {
+                await apiFetch('/customers/' + encodeURIComponent(id), { method: 'DELETE' });
+                showToast('Customer information deleted.', 'success');
+                await renderCustomers();
+            } catch (error) {
+                button.disabled = false;
+                showToast(error.message || 'Could not delete customer.', 'error');
+            }
+        });
+
+        // =============================================
+        // CHATBOT
+        // =============================================
+        const chatbotState = {
+            isOpen: false,
+            lastDataHash: null,
+            messages: [],
+            questions: [],
+            currentView: 'menu'
+        };
+
+        const questionExplanations = {
+            'How would you rate the food?': 'This measures overall food quality including taste, presentation, and temperature. Higher ratings indicate better kitchen performance.',
+            'How was the service?': 'Evaluates staff attentiveness, speed, and friendliness. Helps identify training needs and outstanding employees.',
+            'How clean was the restaurant?': 'Assesses dining area, restrooms, and overall hygiene. Critical for health compliance and customer comfort.',
+            'How was the waiting time?': 'Measures time from arrival to seating and order delivery. Long waits are a primary cause of negative reviews.',
+            'How was the atmosphere?': 'Covers ambiance, lighting, music, and comfort. Affects overall dining experience beyond just the food.',
+            'Will you return?': 'A strong indicator of customer loyalty and overall satisfaction. High scores correlate with repeat business.',
+            'What did you like most?': 'Identifies your strongest selling points and what customers value most about your restaurant.',
+            'Additional comments': 'Captures specific feedback, complaints, or praise that may not fit into structured categories.'
+        };
+
+        function initChatbot() {
+            const fab = document.createElement('button');
+            fab.className = 'chatbot-fab';
+            fab.innerHTML = '<i class="fas fa-robot"></i>';
+            fab.title = 'CapeTown Assistant';
+            document.body.appendChild(fab);
+
+            const panel = document.createElement('div');
+            panel.className = 'chatbot-panel';
+            panel.innerHTML = `
+                <div class="chatbot-header">
+                    <h3><i class="fas fa-robot"></i> CapeTown Assistant</h3>
+                    <button class="close-chatbot" id="chatbotClose"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="chatbot-messages" id="chatbotMessages">
+                    <div class="chatbot-message bot">Hello! I'm your CapeTown assistant. Click a button below to explore statistics, learn about questions, or download reports.</div>
+                </div>
+                <div class="chatbot-actions" id="chatbotActions">
+                    <div class="chatbot-actions-title">Quick Actions</div>
+                    <span class="chatbot-chip" data-action="stats">Restaurant Rating Stats</span>
+                    <span class="chatbot-chip" data-action="servers">Server Performance</span>
+                    <span class="chatbot-chip" data-action="categories">Category Analysis</span>
+                    <span class="chatbot-chip" data-action="questions">Question Overview</span>
+                    <span class="chatbot-chip" data-action="pdf-full">Download Full Report PDF</span>
+                    <span class="chatbot-chip" data-action="pdf-servers">Download Server Report PDF</span>
+                    <span class="chatbot-chip" data-action="pdf-categories">Download Category Report PDF</span>
+                </div>
+                <div class="chatbot-status" id="chatbotStatus">
+                    <span><span class="live-dot"></span> Live tracking active</span>
+                    <span id="chatbotLastUpdate">Updated just now</span>
+                </div>
+            `;
+            document.body.appendChild(panel);
+
+            fab.addEventListener('click', () => {
+                chatbotState.isOpen = !chatbotState.isOpen;
+                panel.classList.toggle('open', chatbotState.isOpen);
+                fab.classList.toggle('open', chatbotState.isOpen);
+                if (chatbotState.isOpen) {
+                    refreshChatbotData();
+                }
+            });
+
+            document.getElementById('chatbotClose').addEventListener('click', () => {
+                chatbotState.isOpen = false;
+                panel.classList.remove('open');
+                fab.classList.remove('open');
+            });
+
+            panel.querySelectorAll('.chatbot-chip').forEach(chip => {
+                chip.addEventListener('click', () => handleChatbotAction(chip.dataset.action));
+            });
+
+            loadChatbotQuestions();
+            setInterval(refreshChatbotData, 30000);
+        }
+
+        function addChatbotMessage(text, type) {
+            const container = document.getElementById('chatbotMessages');
+            const msg = document.createElement('div');
+            msg.className = 'chatbot-message ' + type;
+            msg.innerHTML = text;
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearChatbotMessages() {
+            const container = document.getElementById('chatbotMessages');
+            container.innerHTML = '';
+        }
+
+        async function loadChatbotQuestions() {
+            try {
+                const questions = await apiFetch('/questions');
+                chatbotState.questions = questions.filter(q => q.active);
+            } catch (err) {
+                console.error('Failed to load questions for chatbot:', err);
+            }
+        }
+
+        async function refreshChatbotData() {
+            try {
+                const data = await apiFetch('/analytics/dashboard');
+                const hash = JSON.stringify(data);
+                if (chatbotState.lastDataHash !== hash) {
+                    chatbotState.lastDataHash = hash;
+                    const timeEl = document.getElementById('chatbotLastUpdate');
+                    if (timeEl) timeEl.textContent = 'Updated just now';
+                }
+            } catch (err) {
+                console.error('Chatbot data refresh failed:', err);
+            }
+        }
+
+        async function handleChatbotAction(action) {
+            const container = document.getElementById('chatbotMessages');
+            clearChatbotMessages();
+            addChatbotMessage('<strong>Analyzing data...</strong>', 'bot');
+
+            if (action === 'questions') {
+                await loadChatbotQuestions();
+                let html = '<strong>Active Questions Explained:</strong><br><br>';
+                chatbotState.questions.forEach((q, i) => {
+                    const explanation = questionExplanations[q.text] || 'This is a customer feedback question.';
+                    html += `<strong>${i + 1}. ${escapeHtml(q.text)}</strong><br>`;
+                    html += `<em>${escapeHtml(q.category)} | ${q.type} | ${q.required ? 'Required' : 'Optional'}</em><br>`;
+                    html += `${explanation}<br><br>`;
+                });
+                addChatbotMessage(html, 'bot');
+                return;
+            }
+
+            if (action.startsWith('pdf-')) {
+                const typeMap = { 'pdf-full': '/reports/download', 'pdf-servers': '/reports/servers/pdf', 'pdf-categories': '/reports/categories/pdf' };
+                const nameMap = { 'pdf-full': 'Full Report', 'pdf-servers': 'Server Report', 'pdf-categories': 'Category Report' };
+                addChatbotMessage(`Generating <strong>${nameMap[action]}</strong>... Your download should begin shortly.`, 'bot');
+                try {
+                    const token = localStorage.getItem('serveRateToken');
+                    const res = await fetch(`${API_BASE}${typeMap[action]}`, {
+                        headers: { 'Authorization': `Bearer ${token}` },
+                        credentials: 'include',
+                    });
+                    if (!res.ok) {
+                        const data = await res.json().catch(() => ({ error: 'Download failed' }));
+                        throw new Error(data.error || 'Download failed');
+                    }
+                    const blob = await res.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = nameMap[action].replace(/\s+/g, '-').toLowerCase() + '.pdf';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
+                    setTimeout(() => addChatbotMessage('Download started! Check your downloads folder.', 'bot'), 800);
+                } catch (err) {
+                    addChatbotMessage(`<span style="color:#e17055">${err.message || 'Failed to download PDF'}</span>`, 'bot');
+                }
+                return;
+            }
+
+            try {
+                const data = await apiFetch('/analytics/dashboard');
+                const reports = await apiFetch('/analytics/reports');
+
+                if (action === 'stats') {
+                    const html = `
+                        <strong>Restaurant Statistics</strong><br><br>
+                        <div class="chatbot-stat-grid">
+                            <div class="chatbot-stat-item"><strong>Total Feedback</strong><span>${data.totalFeedback || 0}</span></div>
+                            <div class="chatbot-stat-item"><strong>Restaurant Rating</strong><span>⭐ ${(data.avgRestaurantRating || 0).toFixed(1)}</span></div>
+                            <div class="chatbot-stat-item"><strong>Server Rating</strong><span>⭐ ${(data.avgServerRating || 0).toFixed(1)}</span></div>
+                            <div class="chatbot-stat-item"><strong>Today</strong><span>${data.todayFeedback || 0}</span></div>
+                        </div>
+                        <div class="chatbot-stat-grid" style="margin-top:8px;">
+                            <div class="chatbot-stat-item"><strong>Positive</strong><span style="color:#22c55e">${data.positivePercentage || 0}%</span></div>
+                            <div class="chatbot-stat-item"><strong>Negative</strong><span style="color:#ef4444">${data.negativePercentage || 0}%</span></div>
+                        </div>
+                        <div class="chatbot-stat-grid" style="margin-top:8px;">
+                            <div class="chatbot-stat-item"><strong>Will Return</strong><span style="color:#16a34a">${reports.willReturn || 0}</span></div>
+                            <div class="chatbot-stat-item"><strong>Will Not Return</strong><span style="color:#dc2626">${reports.willNotReturn || 0}</span></div>
+                        </div>
+                    `;
+                    addChatbotMessage(html, 'bot');
+                } else if (action === 'servers') {
+                    let html = '<strong>Server Performance Rankings</strong><br><br>';
+                    if (reports.serverRankings && reports.serverRankings.length > 0) {
+                        html += '<ul class="chatbot-list">';
+                        reports.serverRankings.forEach((s, i) => {
+                            const rank = i + 1;
+                            let icon = '👤';
+                            if (rank === 1) icon = '👑';
+                            else if (rank === 2) icon = '⭐';
+                            else if (rank === 3) icon = '🥉';
+                            const totalStars = s.totalStars || 0;
+                            html += `<li><span>${icon} ${rank}. ${escapeHtml(s.name)}</span><span>${totalStars} stars</span></li>`;
+                        });
+                        html += '</ul>';
+                    } else {
+                        html += 'No server data available yet.';
+                    }
+                    addChatbotMessage(html, 'bot');
+                } else if (action === 'categories') {
+                    let html = '<strong>Category Analysis</strong><br><br>';
+                    if (reports.categoryRatings && reports.categoryRatings.length > 0) {
+                        html += '<ul class="chatbot-list">';
+                        reports.categoryRatings.forEach(c => {
+                            html += `<li><span>${escapeHtml(c.category)}</span><span>⭐ ${(c.avgRating || 0).toFixed(1)} (${c.count})</span></li>`;
+                        });
+                        html += '</ul>';
+                    } else {
+                        html += 'No category data available yet.';
+                    }
+                    addChatbotMessage(html, 'bot');
+                }
+            } catch (err) {
+                addChatbotMessage('Failed to load data. Please try again.', 'bot');
+            }
+        }
+
+        initChatbot();
+    </script>
+
+    <script type="module">
+        // Lightweight Three.js ambient scene; all dashboard behavior remains vanilla JS.
+        import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+        (() => {
+            const canvas = document.getElementById('CapeTownThreeScene');
+            if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            try {
+                const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(48, 1, .1, 100);
+                camera.position.z = 24;
+                const points = [];
+                for (let i=0;i<105;i++) {
+                    points.push((Math.random()-.5)*38,(Math.random()-.5)*24,(Math.random()-.5)*12);
+                }
+                const geometry = new THREE.BufferGeometry();
+                geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+                const material = new THREE.PointsMaterial({ color:0x9baf91,size:.075,transparent:true,opacity:.7 });
+                const cloud = new THREE.Points(geometry,material);
+                scene.add(cloud);
+                const rings = new THREE.Group();
+                [5.8,7.2,8.6].forEach((radius,index)=>{
+                    const ring = new THREE.Mesh(
+                        new THREE.TorusGeometry(radius,.012,4,120),
+                        new THREE.MeshBasicMaterial({color:index===1?0xc47754:0x8aa38b,transparent:true,opacity:.18})
+                    );
+                    ring.rotation.set(.8+index*.15,.35+index*.2,index*.4);
+                    rings.add(ring);
+                });
+                rings.position.set(13,-7,-5); scene.add(rings);
+                let frame=0,raf=0;
+                const resize=()=>{const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+                resize(); window.addEventListener('resize',resize,{passive:true});
+                const animate=()=>{raf=requestAnimationFrame(animate);frame+=.003;cloud.rotation.y=frame*.16;cloud.rotation.x=Math.sin(frame)*.035;rings.rotation.z=frame*.12;renderer.render(scene,camera);};
+                animate();
+                document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);}else animate();});
+            } catch (error) { console.warn('Decorative Three.js scene unavailable; CSS background remains active.',error); }
+        })();
+    </script>
+<script id="CapeTown-moving-dots-script">
+(function(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(document.getElementById('CapeTown-particle-canvas'))return;
+  const canvas=document.createElement('canvas');
+  canvas.id='CapeTown-particle-canvas';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;display:block;pointer-events:none;z-index:0;';
+  document.body.insertBefore(canvas,document.body.firstChild);
+  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
+  let w=0,h=0,dpr=1,particles=[],raf=0,last=0;
+  const palette=['rgba(36,91,69,.72)','rgba(201,111,69,.68)','rgba(214,168,75,.76)'];
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,1.5);w=window.innerWidth;h=window.innerHeight;
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.min(w<640?34:68,Math.max(22,Math.floor(w*h/19000)));
+    particles=Array.from({length:count},()=>({
+      x:Math.random()*w,y:Math.random()*h,
+      vx:(Math.random()-.5)*.24,vy:(Math.random()-.5)*.24,
+      r:Math.random()*3.4+3.1,
+      color:palette[Math.floor(Math.random()*palette.length)],
+      phase:Math.random()*Math.PI*2
+    }));
+  }
+  function draw(t){
+    if(document.hidden){raf=0;return}
+    const dt=Math.min((t-last||16)/16,2);last=t;
+    ctx.clearRect(0,0,w,h);
+    for(const p of particles){
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.phase+=.012*dt;
+      if(p.x<-8)p.x=w+8;if(p.x>w+8)p.x=-8;
+      if(p.y<-8)p.y=h+8;if(p.y>h+8)p.y=-8;
+      const pulse=.82+Math.sin(p.phase)*.18;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r*pulse,0,Math.PI*2);
+      ctx.fillStyle=p.color;ctx.fill();
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  function start(){if(!raf&&!document.hidden){last=0;raf=requestAnimationFrame(draw)}}
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+  resize();start();
+  window.addEventListener('resize',resize,{passive:true});
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+})();
+</script>
+
+
+<script id="CapeTown-mobile-sidebar-toggle">
+(function(){
+  const sidebar=document.querySelector('.admin-sidebar');
+  const toggle=document.getElementById('adminMobileMenu');
+  const tabs=document.getElementById('adminTabs');
+  if(!sidebar||!toggle||!tabs)return;
+  function closeMenu(){sidebar.classList.remove('mobile-menu-open');toggle.setAttribute('aria-expanded','false');toggle.innerHTML='<i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span>';}
+  toggle.addEventListener('click',function(){
+    const open=sidebar.classList.toggle('mobile-menu-open');
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.innerHTML=open?'<i class="fas fa-times" aria-hidden="true"></i><span>Close menu</span>':'<i class="fas fa-bars" aria-hidden="true"></i><span>Menu</span>';
+  });
+  tabs.addEventListener('click',function(event){if(event.target.closest('button[data-tab]'))closeMenu();});
+  window.addEventListener('resize',function(){if(window.innerWidth>768)closeMenu();},{passive:true});
+})();
+</script>
+
+
+
+<style id="CapeTown-desktop-tablet-fixed-sidebar">
+/* Desktop + iPad: keep navigation anchored while only the dashboard content scrolls. */
+@media (min-width:769px) {
+  html,body{min-height:100%;height:auto}
+  body{padding:16px!important;overflow-x:hidden}
+  .admin-page{display:grid!important;grid-template-columns:clamp(218px,23vw,270px) minmax(0,1fr)!important;align-items:start!important;gap:clamp(14px,1.8vw,24px)!important;width:100%!important;max-width:none!important;margin:0!important}
+  .admin-sidebar{position:sticky!important;top:16px!important;align-self:start!important;width:auto!important;min-width:0!important;height:calc(100vh - 32px)!important;height:calc(100dvh - 32px)!important;max-height:none!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;padding:clamp(12px,1.35vw,19px)!important}
+  .admin-sidebar .page-header{flex:0 0 auto!important;margin-bottom:8px!important;padding-bottom:12px!important;gap:10px!important}
+  .admin-sidebar .page-header h1{font-size:clamp(1.08rem,1.55vw,1.4rem)!important}
+  .admin-sidebar .logout-btn{width:100%!important;min-height:36px!important;padding:7px 10px!important}
+  .admin-sidebar .tabs{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:clamp(3px,.45vh,6px)!important;min-height:0!important;overflow:hidden!important;padding:8px 2px!important;margin:0!important}
+  .admin-sidebar .tabs button{flex:0 1 auto!important;width:100%!important;min-height:0!important;padding:clamp(7px,1.05vh,11px) 10px!important;font-size:clamp(.74rem,.88vw,.88rem)!important;line-height:1.2!important;white-space:normal!important}
+  .admin-sidebar .CapeTown-server-kiosk-link{flex:0 0 auto!important;margin:8px 0 0!important;padding:10px!important;font-size:.78rem!important}
+  .admin-main{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important}
+}
+@media (min-width:769px) and (max-width:1050px){
+  body{padding:12px!important}
+  .admin-page{grid-template-columns:218px minmax(0,1fr)!important;gap:12px!important}
+  .admin-sidebar{top:12px!important;height:calc(100vh - 24px)!important;height:calc(100dvh - 24px)!important;padding:11px!important}
+  .admin-sidebar .tabs button{font-size:.74rem!important;padding:7px 8px!important}
+  .admin-main{padding:16px!important}
+}
+
+/* iPad portrait widths: retain the side navigation instead of collapsing it into the phone menu. */
+@media (min-width:601px) and (max-width:768px){
+  body{padding:10px!important}
+  .admin-page{display:grid!important;grid-template-columns:190px minmax(0,1fr)!important;gap:10px!important;align-items:start!important}
+  .admin-sidebar{position:sticky!important;top:10px!important;width:auto!important;height:calc(100vh - 20px)!important;height:calc(100dvh - 20px)!important;max-height:none!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;padding:10px!important}
+  .admin-sidebar .page-header{display:grid!important;gap:8px!important;margin:0 0 6px!important;padding-bottom:9px!important}
+  .admin-sidebar .page-header h1{font-size:1.05rem!important;white-space:normal!important}
+  .admin-sidebar .logout-btn{width:100%!important;margin:0!important;padding:7px!important}
+  .admin-mobile-menu{display:none!important}
+  .admin-sidebar .tabs{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:3px!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:6px 0!important}
+  .admin-sidebar .tabs button{width:100%!important;min-height:0!important;padding:7px 6px!important;font-size:.72rem!important;line-height:1.15!important;white-space:normal!important}
+  .admin-sidebar .CapeTown-server-kiosk-link{margin:6px 0 0!important;padding:8px!important;font-size:.7rem!important}
+  .admin-main{width:100%!important;min-width:0!important;padding:12px!important}
+}
+
+</style>
+
+
+<style id="CapeTown-sidebar-fixed-position-final">
+/* Keep the admin navigation fixed to the viewport; the dashboard remains the scrolling area. */
+@media (min-width:601px) {
+  html, body { min-height:100%; }
+  .admin-page { display:block!important; width:100%!important; max-width:none!important; margin:0!important; }
+  .admin-sidebar {
+    position:fixed!important;
+    left:16px!important;
+    top:16px!important;
+    bottom:16px!important;
+    width:clamp(218px,23vw,270px)!important;
+    height:auto!important;
+    max-height:none!important;
+    z-index:100!important;
+    overflow:hidden!important;
+    align-self:auto!important;
+  }
+  .admin-sidebar .tabs {
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+  }
+  .admin-main {
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin-left:calc(clamp(218px,23vw,270px) + 24px)!important;
+  }
+}
+@media (min-width:769px) and (max-width:1050px) {
+  .admin-sidebar { left:12px!important; top:12px!important; bottom:12px!important; width:218px!important; }
+  .admin-main { margin-left:230px!important; }
+}
+@media (min-width:601px) and (max-width:768px) {
+  .admin-sidebar {
+    position:fixed!important;
+    left:10px!important;
+    top:10px!important;
+    bottom:10px!important;
+    width:190px!important;
+    height:auto!important;
+    z-index:100!important;
+  }
+  .admin-main { margin-left:200px!important; width:auto!important; padding:12px!important; }
+}
+</style>
+
+</body>
+</html>
