@@ -2546,6 +2546,8 @@ async function seedCapeTownMenuCatalogue() {
       if(old) await products.updateOne({_id:old._id},{$set:doc});
       else {await products.insertOne({...doc,created_at:now});inserted++;}
       capeTownCatalogueJob.processed++;
+      capeTownCatalogueJob.published=published;
+      capeTownCatalogueJob.missing=missing;
       if(old) updated++;
     }
   };
