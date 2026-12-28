@@ -1871,7 +1871,7 @@ document.addEventListener('click',function(event){
           productImageIsLoaded=true;
           productImagePreviewStatus.textContent='Checking the image link through CapeTown when you save. Some image sites block browser previews, but CapeTown will import the actual image file.';
           productImagePreview.onload=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.add('visible');productImagePreviewStatus.textContent='Image preview loaded. CapeTown will store its own copy when you save.';};
-          productImagePreview.onerror=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.remove('visible');productImagePreviewStatus.textContent='Browser preview is blocked by the image host. You can still save: CapeTown will try importing the image directly.';};
+          productImagePreview.onerror=()=>{if(token!==productImageCheckToken)return;productImagePreview.classList.remove('visible');productImagePreviewStatus.textContent='Preview unavailable from this image host. You can still save; CapeTown will download and store the image on its own server.';};
           productImagePreview.src=value;
         }
         const productImageFile=document.getElementById('menuProductImageFile');
@@ -1882,7 +1882,60 @@ document.addEventListener('click',function(event){
         });
         productImageInput.addEventListener('input',()=>{productImageFile.value='';updateProductImagePreview(productImageInput.value)});
         productImageInput.addEventListener('change',()=>updateProductImagePreview(productImageInput.value));
-        document.getElementById('menuProductForm').addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('menuProductId').value;const submitter=e.submitter;const shouldPublish=submitter&&submitter.dataset.publish!==undefined?submitter.dataset.publish==='true':true;let imageUrl=document.getElementById('menuProductImage').value.trim();const selectedImage=productImageFile.files&&productImageFile.files[0];if(imageUrl&&!selectedImage&&!/^https?:\/\//i.test(imageUrl)){showToast('Enter a valid HTTP or HTTPS image link, or upload the image.','error');return;}if(imageUrl&&!selectedImage&&!productImageIsLoaded){updateProductImagePreview(imageUrl);showToast('Check the image link before saving, or clear it to continue without a photo.','error');return;}const body={name:document.getElementById('menuProductName').value.trim(),price:Number(document.getElementById('menuProductPrice').value),category_id:document.getElementById('menuProductCategory').value,description:document.getElementById('menuProductDescription').value.trim(),image_url:imageUrl,available:shouldPublish};const saveButton=document.getElementById('saveMenuProduct');const draftButton=document.getElementById('saveMenuProductDraft');saveButton.disabled=true;draftButton.disabled=true;const originalLabel=submitter?submitter.innerHTML:'';if(submitter)submitter.innerHTML='<i class="fas fa-spinner fa-spin"></i> '+(shouldPublish?'Publishing...':'Saving...');try{if(selectedImage){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(selectedImage)});const imported=await apiFetch('/admin/menu/images/upload',{method:'POST',body:JSON.stringify({dataUrl})});imageUrl=imported.image_url;}body.image_url=imageUrl;await apiFetch('/admin/menu/products'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});resetMenuProduct();await renderMenuAdmin();showToast(shouldPublish?'Product published and visible to customers':'Product saved as a hidden draft','success')}catch(err){showToast(err.message||'Could not save product. If the image website blocks importing, upload the image from your device.','error');productImagePreviewStatus.textContent=err.message||'Could not import this image. Upload the image from your device instead.'}finally{saveButton.disabled=false;draftButton.disabled=false;if(submitter&&submitter.isConnected)submitter.innerHTML=originalLabel|| (shouldPublish?'Publish product':'Save as draft')}});
+        document.getElementById('menuProductForm').addEventListener('submit',async e=>{
+          e.preventDefault();
+          const id=document.getElementById('menuProductId').value;
+          const submitter=e.submitter;
+          const shouldPublish=submitter&&submitter.dataset.publish!==undefined?submitter.dataset.publish==='true':true;
+          let imageUrl=document.getElementById('menuProductImage').value.trim();
+          const selectedImage=productImageFile.files&&productImageFile.files[0];
+          if(imageUrl&&!selectedImage&&!/^https:\/\//i.test(imageUrl)){
+            showToast('Please use a secure HTTPS image URL, or upload the image from your device.','error');
+            return;
+          }
+          const body={
+            name:document.getElementById('menuProductName').value.trim(),
+            price:Number(document.getElementById('menuProductPrice').value),
+            category_id:document.getElementById('menuProductCategory').value,
+            description:document.getElementById('menuProductDescription').value.trim(),
+            image_url:'',
+            available:shouldPublish
+          };
+          const saveButton=document.getElementById('saveMenuProduct');
+          const draftButton=document.getElementById('saveMenuProductDraft');
+          saveButton.disabled=true;
+          draftButton.disabled=true;
+          const originalLabel=submitter?submitter.innerHTML:'';
+          if(submitter)submitter.innerHTML='<i class="fas fa-spinner fa-spin"></i> '+(shouldPublish?'Publishing...':'Saving...');
+          try{
+            if(selectedImage){
+              const dataUrl=await new Promise((resolve,reject)=>{
+                const reader=new FileReader();
+                reader.onload=()=>resolve(reader.result);
+                reader.onerror=()=>reject(new Error('Could not read the selected image.'));
+                reader.readAsDataURL(selectedImage);
+              });
+              const imported=await apiFetch('/admin/menu/images/upload',{method:'POST',body:JSON.stringify({dataUrl})});
+              imageUrl=imported.image_url;
+            }else if(imageUrl){
+              productImagePreviewStatus.textContent='Importing image into CapeTown storage…';
+              const imported=await apiFetch('/admin/menu/images/import',{method:'POST',body:JSON.stringify({url:imageUrl})});
+              imageUrl=imported.image_url;
+            }
+            body.image_url=imageUrl;
+            await apiFetch('/admin/menu/products'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(body)});
+            resetMenuProduct();
+            await renderMenuAdmin();
+            showToast(shouldPublish?'Product published and visible to customers':'Product saved as a hidden draft','success');
+          }catch(err){
+            showToast(err.message||'Could not save product image. Try uploading the image from your device.','error');
+            productImagePreviewStatus.textContent=err.message||'CapeTown could not download this image. Save it to your device and upload it instead.';
+          }finally{
+            saveButton.disabled=false;
+            draftButton.disabled=false;
+            if(submitter&&submitter.isConnected)submitter.innerHTML=originalLabel||(shouldPublish?'Publish product':'Save as draft');
+          }
+        });
         document.getElementById('cancelMenuCategory').addEventListener('click',resetMenuCategory);document.getElementById('cancelMenuProduct').addEventListener('click',resetMenuProduct);
         // ---- Dashboard ----
         async function renderDashboard() {
