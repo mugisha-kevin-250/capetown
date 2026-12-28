@@ -1370,6 +1370,21 @@ document.addEventListener('click',function(event){
 </style>
 </head>
 <body>
+    <script>
+      // Independent safety net: never leave the administrator behind a boot screen.
+      window.setTimeout(() => {
+        const boot = document.getElementById('authBootScreen');
+        if (boot && boot.style.display !== 'none') {
+          boot.style.display = 'none';
+          const login = document.getElementById('loginOverlay');
+          const admin = document.getElementById('adminPage');
+          if (login) login.classList.remove('hidden');
+          if (admin) admin.style.display = 'none';
+          const error = document.getElementById('loginError');
+          if (error) error.textContent = 'Session restoration did not finish. Please sign in again.';
+        }
+      }, 15000);
+    </script>
     <canvas id="CapeTownThreeScene" aria-hidden="true"></canvas>
     <div id="authBootScreen" role="status" aria-live="polite"><div class="auth-boot-card"><img src="/CapeTown.png" alt=""><span class="auth-boot-spinner"></span><strong>Restoring your secure session</strong><small>Please wait a moment.</small></div></div><div id="loginOverlay" class="hidden"><div class="login-layout"><section class="login-about">
 <div class="login-about-brand"><img src="/CapeTown.png" alt="CapeTown"><span>CapeTown</span></div><span class="login-eyebrow">RESTAURANT EXPERIENCE PLATFORM</span>
