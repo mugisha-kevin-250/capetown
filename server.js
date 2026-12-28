@@ -2482,8 +2482,13 @@ async function findCapeTownProductImage(product, usedTitles = new Set(), usedUrl
         const licenseUrl=stripHtml(meta.LicenseUrl);
         const sourceUrl=info.descriptionurl || ('https://commons.wikimedia.org/wiki/'+encodeURIComponent(candidate.title.replace(/^File:/,'' )).replace(/%20/g,'_'));
         if (!license || !sourceUrl) continue;
+        const imageUrl=info.thumburl||info.url;
+        // Reserve immediately so concurrent search workers cannot select the same file.
+        if (usedTitles.has(candidate.title) || usedUrls.has(imageUrl)) continue;
+        usedTitles.add(candidate.title);
+        usedUrls.add(imageUrl);
         return {
-          url:info.thumburl||info.url, title:candidate.title,
+          url:imageUrl, title:candidate.title,
           credit:artist+' / Wikimedia Commons',
           license, license_url:licenseUrl, source_url:sourceUrl
         };
