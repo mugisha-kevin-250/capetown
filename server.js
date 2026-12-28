@@ -2444,7 +2444,7 @@ app.post('/api/admin/menu/products/publish-all',authenticateToken,async(req,res)
 let capeTownCatalogueJob = { running:false, total:0, processed:0, published:0, missing:0, error:null, started_at:null, finished_at:null };
 
 async function findCapeTownProductImage(product, usedTitles = new Set(), usedUrls = new Set()) {
-  const name = String(product.name || '').replace(/\\s*\\([^)]*\\)/g, ' ').trim();
+  const name = String(product.name || '').replace(/\s*\([^)]*\)/g, ' ').trim();
   const category = String(product.category || '').trim();
   const queries = [
     `"${name}" ${category}`,
@@ -2468,15 +2468,15 @@ async function findCapeTownProductImage(product, usedTitles = new Set(), usedUrl
       const data = await response.json();
       const pages = Array.isArray(data.query?.pages) ? data.query.pages : Object.values(data.query?.pages || {});
       const candidates = pages
-        .filter(page => /\\.(jpe?g|png|webp)$/i.test(page.title || ''))
+        .filter(page => /\.(jpe?g|png|webp)$/i.test(page.title || ''))
         .map(page => ({title:page.title, info:page.imageinfo?.[0]}))
         .filter(x => x.info && Number(x.info.width) >= 1000 && Number(x.info.height) >= 650 &&
-          (!x.info.mime || /^image\\/(jpeg|png|webp)$/i.test(x.info.mime)))
+          (!x.info.mime || /^image\/(jpeg|png|webp)$/i.test(x.info.mime)))
         .filter(x => !usedTitles.has(x.title) && !usedUrls.has(x.info.thumburl || x.info.url))
         .sort((a,b) => (Number(b.info.width)*Number(b.info.height))-(Number(a.info.width)*Number(a.info.height)));
       for (const candidate of candidates) {
         const info=candidate.info, meta=info.extmetadata||{};
-        const stripHtml=v=>String(v?.value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\\s+/g,' ').trim();
+        const stripHtml=v=>String(v?.value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
         const artist=stripHtml(meta.Artist)||stripHtml(meta.Credit)||'Wikimedia Commons contributor';
         const license=stripHtml(meta.LicenseShortName)||stripHtml(meta.UsageTerms);
         const licenseUrl=stripHtml(meta.LicenseUrl);
