@@ -2422,7 +2422,7 @@ app.get('/api/menu/images/:id',async(req,res)=>{
 });
 
 // CapeTown digital menu API. Public reads; admin-only writes.
-function menuPublicShape(doc) { return { id: String(doc._id || doc.id), name: doc.name, description: doc.description || '', price: Number(doc.price || 0), category_id: String(doc.category_id || ''), image_url: doc.image_url || '', available: doc.available !== false }; }
+function menuPublicShape(doc) { return { id: String(doc._id || doc.id), name: doc.name, description: doc.description || '', price: Number(doc.price || 0), category_id: String(doc.category_id || ''), image_url: doc.image_url || '', image_credit: doc.image_credit || '', image_license: doc.image_license || '', image_license_url: doc.image_license_url || '', image_source_url: doc.image_source_url || '', available: doc.available !== false }; }
 function menuIdFilter(id) { return mongoose.Types.ObjectId.isValid(id) ? { _id: new mongoose.Types.ObjectId(id) } : { _id: id }; }
 app.get('/api/menu/categories', async (req,res) => { res.set('Cache-Control','no-store, no-cache, must-revalidate'); try { const rows=isMongoConnected?await mongoose.connection.db.collection('menu_categories').find({}).sort({name:1}).toArray():(fallbackData?.menuCategories||[]); res.json(rows.filter(x=>x.visible!==false).map(x=>({id:String(x._id||x.id),name:String(x.name||''),description:x.description||''})).filter(x=>x.id&&x.name.trim())); } catch(e){console.error('Public menu categories error:',e);res.status(500).json({error:'Failed to load categories'});} });
 app.get('/api/menu/products', async (req,res) => { res.set('Cache-Control','no-store, no-cache, must-revalidate'); try { const filter={available:{$ne:false}}; if(req.query.category)filter.category_id=String(req.query.category); const rows=isMongoConnected?await mongoose.connection.db.collection('menu_products').find(filter).sort({name:1}).toArray():(fallbackData?.menuProducts||[]).filter(x=>x.available!==false&&(!req.query.category||String(x.category_id)===String(req.query.category))); res.json(rows.map(menuPublicShape)); } catch(e){console.error(e);res.status(500).json({error:'Failed to load products'});} });
@@ -2439,129 +2439,133 @@ app.post('/api/admin/menu/products/publish-all',authenticateToken,async(req,res)
 
 // Idempotently populate the live menu with the complete CapeTown starter catalogue.
  // Existing products are preserved; only missing catalogue entries are inserted.
-async function findCapeTownProductImage(product, usedImageUrls = new Set()) {
-  // Commons often has useful food photographs below Full-HD resolution.
-  // Requiring 1000x650 excluded most legitimate images and left the menu nearly empty.
-  const cleanName = String(product.name || '').replace(/[()]/g,' ').trim();
+// Wikimedia Commons direct-image catalogue importer.
+// Image files are never downloaded or copied into CapeTown storage.
+let capeTownCatalogueJob = { running:false, total:0, processed:0, published:0, missing:0, error:null, started_at:null, finished_at:null };
+
+async function findCapeTownProductImage(product, usedTitles = new Set(), usedUrls = new Set()) {
+  const name = String(product.name || '').replace(/\\s*\\([^)]*\\)/g, ' ').trim();
+  const category = String(product.category || '').trim();
   const queries = [
-    cleanName + ' filetype:bitmap',
-    cleanName + ' ' + String(product.category || '') + ' filetype:bitmap',
-    cleanName + ' dish food filetype:bitmap'
+    `"${name}" ${category}`,
+    `${name} ${category} food drink`,
+    `${category} ${/drink|wine|beer|spirit|vodka|gin|tequila|rum|liquor/i.test(category) ? 'bottle' : 'dish'}`
   ];
   for (const searchTerm of queries) {
-    const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
-    endpoint.search = new URLSearchParams({
-      action:'query', generator:'search', gsrsearch:searchTerm,
-      gsrnamespace:'6', gsrlimit:'30', prop:'imageinfo',
-      iiprop:'url|size|mime', iiurlwidth:'1200',
-      format:'json', formatversion:'2', origin:'*'
-    }).toString();
     try {
+      const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
+      endpoint.search = new URLSearchParams({
+        action:'query', generator:'search', gsrsearch:searchTerm,
+        gsrnamespace:'6', gsrlimit:'50', prop:'imageinfo',
+        iiprop:'url|size|mime|extmetadata', iiurlwidth:'1600',
+        format:'json', formatversion:'2'
+      }).toString();
       const response = await fetch(endpoint, {
-        headers:{'User-Agent':'CapeTownRestaurantMenu/1.1 (menu image search; contact: support@CapeTown.example)','Accept':'application/json'},
-        signal:AbortSignal.timeout(12000)
+        headers:{'User-Agent':'CapeTownMenu/1.0 (restaurant menu image attribution; contact via CapeTown website)','Accept':'application/json'},
+        signal:AbortSignal.timeout(15000)
       });
       if (!response.ok) continue;
       const data = await response.json();
       const pages = Array.isArray(data.query?.pages) ? data.query.pages : Object.values(data.query?.pages || {});
       const candidates = pages
-        .filter(page => /\.(jpe?g|png|webp)$/i.test(page.title || ''))
-        .map(page => page.imageinfo?.[0])
-        .filter(info => info && Number(info.width) >= 400 && Number(info.height) >= 250 && (!info.mime || /^image\/(jpeg|png|webp)$/i.test(info.mime)))
-        .map(info => info.thumburl || info.url)
-        .filter(url => url && /^https:\/\//i.test(url) && !usedImageUrls.has(url));
-      if (candidates.length) return candidates[0];
+        .filter(page => /\\.(jpe?g|png|webp)$/i.test(page.title || ''))
+        .map(page => ({title:page.title, info:page.imageinfo?.[0]}))
+        .filter(x => x.info && Number(x.info.width) >= 1000 && Number(x.info.height) >= 650 &&
+          (!x.info.mime || /^image\\/(jpeg|png|webp)$/i.test(x.info.mime)))
+        .filter(x => !usedTitles.has(x.title) && !usedUrls.has(x.info.thumburl || x.info.url))
+        .sort((a,b) => (Number(b.info.width)*Number(b.info.height))-(Number(a.info.width)*Number(a.info.height)));
+      for (const candidate of candidates) {
+        const info=candidate.info, meta=info.extmetadata||{};
+        const stripHtml=v=>String(v?.value||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\\s+/g,' ').trim();
+        const artist=stripHtml(meta.Artist)||stripHtml(meta.Credit)||'Wikimedia Commons contributor';
+        const license=stripHtml(meta.LicenseShortName)||stripHtml(meta.UsageTerms);
+        const licenseUrl=stripHtml(meta.LicenseUrl);
+        const sourceUrl=info.descriptionurl || ('https://commons.wikimedia.org/wiki/'+encodeURIComponent(candidate.title.replace(/^File:/,'' )).replace(/%20/g,'_'));
+        if (!license || !sourceUrl) continue;
+        return {
+          url:info.thumburl||info.url, title:candidate.title,
+          credit:artist+' / Wikimedia Commons',
+          license, license_url:licenseUrl, source_url:sourceUrl
+        };
+      }
     } catch (error) {
-      console.warn('Image lookup failed for', product.name, error.message);
+      console.warn('Wikimedia image lookup failed for', product.name, error.message);
     }
   }
-  return '';
+  return null;
 }
 
 async function seedCapeTownMenuCatalogue() {
-  const catalogue = require('./data/CapeTown-restaurant-catalogue');
-  const now = new Date();
-  const legacySharedImages = new Set([
-    'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=2000&q=85',
-    'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=2000&q=85',
-    'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=2000&q=85',
-    'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=2000&q=85',
-    'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=2000&q=85',
-    'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=2000&q=85',
-    'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=2000&q=85',
-    'https://images.unsplash.com/photo-1535958636474-b021ee887b13?auto=format&fit=crop&w=2000&q=85',
-    'https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=2000&q=85',
-    'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=2000&q=85'
-  ]);
-  if (!isMongoConnected && process.env.NODE_ENV === 'production') throw new Error('MongoDB is required to seed the production menu.');
-  const db = isMongoConnected ? mongoose.connection.db : null;
-  const categories = isMongoConnected ? db.collection('menu_categories') : null;
-  const products = isMongoConnected ? db.collection('menu_products') : null;
-  const rows = isMongoConnected ? await products.find({}).toArray() : (fallbackData.menuProducts ||= []);
-  const byName = new Map(rows.map(p=>[String(p.name||'').trim().toLowerCase(),p]));
-  const categoryRows = isMongoConnected ? await categories.find({}).toArray() : (fallbackData.menuCategories ||= []);
-  const categoryMap = new Map(categoryRows.map(c => [String(c.name||'').trim().toLowerCase(),String(c._id||c.id)]));
-  // Reserve images used by non-catalogue products so catalogue items cannot reuse them.
-  const catalogueNames = new Set(catalogue.map(x=>x.name.trim().toLowerCase()));
-  const used = new Set(rows.filter(p=>!catalogueNames.has(String(p.name||'').trim().toLowerCase()) && /^https:\/\//i.test(String(p.image_url||''))).map(p=>String(p.image_url).trim()));
-  let inserted=0, updatedImages=0, missingImages=0, duplicateImagesReplaced=0, hiddenWithoutImages=0;
+  const catalogue=require('./data/capetown-restaurant-catalogue');
+  if (!isMongoConnected) throw new Error('MongoDB must be connected before importing the menu catalogue.');
+  const db=mongoose.connection.db, categories=db.collection('menu_categories'), products=db.collection('menu_products');
+  const now=new Date();
+  const categoryMap=new Map();
   for (const item of catalogue) {
-    const existing=byName.get(item.name.trim().toLowerCase());
-    const current=String(existing?.image_url||'').trim();
-    const duplicate=!!current && used.has(current);
-    let image=(!current || duplicate || legacySharedImages.has(current) || !/^https:\/\//i.test(current)) ? '' : current;
-    if (duplicate) duplicateImagesReplaced++;
-    if (image) used.add(image);
-    if (!image) {
-      image=await findCapeTownProductImage(item,used);
-      if (image) used.add(image);
-    }
-    if (!image) {
-      missingImages++;
-      // Missing artwork must never unpublish or delete a product. The menu UI
-      // already supports a branded image placeholder for products without art.
-      // Restore only products that this older seeder explicitly hid.
-      if (existing?.CapeTown_hidden_missing_image === true) {
-        if (isMongoConnected) await products.updateOne(
-          { _id: existing._id },
-          { $set: { available: true, updated_at: now }, $unset: { CapeTown_hidden_missing_image: '' } }
-        );
-        else { existing.available = true; delete existing.CapeTown_hidden_missing_image; }
-      }
-      continue;
-    }
     const key=item.category.trim().toLowerCase();
-    if (!categoryMap.has(key)) {
-      const doc={name:item.category,description:item.categoryDescription,active:true,created_at:now,updated_at:now};
-      if (isMongoConnected) { const r=await categories.insertOne(doc); categoryMap.set(key,String(r.insertedId)); }
-      else { doc.id=generateId(); fallbackData.menuCategories.push(doc); categoryMap.set(key,String(doc.id)); }
-    }
-    if (existing) {
-      const update={image_url:image,updated_at:now};
-      if (existing.CapeTown_hidden_missing_image===true) update.available=true;
-      if (isMongoConnected) await products.updateOne({_id:existing._id},{$set:update,$unset:{CapeTown_hidden_missing_image:''}});
-      else { Object.assign(existing,update); delete existing.CapeTown_hidden_missing_image; }
-      if (image !== current) updatedImages++;
-      continue;
-    }
-    const doc={name:item.name.trim(),description:item.description,price:item.price,
-      category_id:categoryMap.get(key),image_url:image,available:true,created_at:now,updated_at:now};
-    if (isMongoConnected) await products.insertOne(doc);
-    else { doc.id=generateId(); fallbackData.menuProducts.push(doc); }
-    inserted++;
+    if (categoryMap.has(key)) continue;
+    const result=await categories.findOneAndUpdate(
+      {name:item.category},
+      {$set:{description:item.categoryDescription,active:true,updated_at:now},$setOnInsert:{created_at:now}},
+      {upsert:true,returnDocument:'after'}
+    );
+    const row=result.value || await categories.findOne({name:item.category});
+    categoryMap.set(key,String(row._id));
   }
-  // Never delete menu products during a catalogue/image refresh. Product
-  // records are durable business data; missing artwork is handled by the UI.
-  const removedWithoutImages = 0;
-  const report={inserted,updatedImages,duplicateImagesReplaced,missingImages,hiddenWithoutImages,removedWithoutImages,total:catalogue.length};
-  console.log('CapeTown image-only catalogue refresh:',report);
-  return report;
+  const existingRows=await products.find({}).toArray();
+  const catalogueKeys=new Set(catalogue.map(x=>x.category.toLowerCase()+'::'+x.name.toLowerCase()));
+  const usedRows=existingRows.filter(p=>!catalogueKeys.has(String(p.category_name||'').toLowerCase()+'::'+String(p.name||'').toLowerCase()));
+  const usedUrls=new Set(usedRows.map(p=>String(p.image_url||'').trim()).filter(Boolean));
+  const usedTitles=new Set(existingRows.map(p=>String(p.image_source_title||'')).filter(Boolean));
+  const existingMap=new Map(existingRows.map(p=>[String(p.category_id)+'::'+String(p.name||'').trim().toLowerCase(),p]));
+  let published=0,missing=0,inserted=0,updated=0;
+  const queue=catalogue.slice();
+  const worker=async()=>{
+    while(queue.length) {
+      const item=queue.shift();
+      const categoryId=categoryMap.get(item.category.toLowerCase());
+      const key=categoryId+'::'+item.name.trim().toLowerCase();
+      const old=existingMap.get(key);
+      let image=null;
+      const oldImage=String(old?.image_url||'').trim();
+      if (oldImage && !usedUrls.has(oldImage) && old?.image_source_title) {
+        image={url:oldImage,title:old.image_source_title,credit:old.image_credit||'',
+          license:old.image_license||'',license_url:old.image_license_url||'',source_url:old.image_source_url||''};
+      }
+      if (!image) image=await findCapeTownProductImage(item,usedTitles,usedUrls);
+      const doc={
+        name:item.name,price:item.price,category_id:categoryId,
+        category_name:item.category,description:item.description,
+        image_url:image?.url||'',image_source_title:image?.title||'',
+        image_credit:image?.credit||'',image_license:image?.license||'',
+        image_license_url:image?.license_url||'',image_source_url:image?.source_url||'',
+        available:!!image,updated_at:new Date()
+      };
+      if(image){usedUrls.add(image.url);usedTitles.add(image.title);published++;}
+      else missing++;
+      if(old) await products.updateOne({_id:old._id},{$set:doc});
+      else {await products.insertOne({...doc,created_at:now});inserted++;}
+      capeTownCatalogueJob.processed++;
+      if(old) updated++;
+    }
+  };
+  await Promise.all(Array.from({length:4},worker));
+  return {total:catalogue.length,published,missing,inserted,updated};
 }
 
-// Manual retry endpoint. It is idempotent and writes directly to MongoDB.
 app.post('/api/admin/menu/import-starter-catalogue', authenticateToken, async (req,res) => {
-  res.status(410).json({error:'The demo starter catalogue has been retired. Add your own products from Menu Management.'});
+  if(capeTownCatalogueJob.running) return res.status(409).json({error:'Catalogue import is already running.',job:capeTownCatalogueJob});
+  capeTownCatalogueJob={running:true,total:require('./data/capetown-restaurant-catalogue').length,processed:0,published:0,missing:0,error:null,started_at:new Date().toISOString(),finished_at:null};
+  res.status(202).json({success:true,message:'Catalogue import started. You can follow its progress in the admin menu.',job:capeTownCatalogueJob});
+  seedCapeTownMenuCatalogue().then(report=>{
+    capeTownCatalogueJob={...capeTownCatalogueJob,...report,running:false,finished_at:new Date().toISOString()};
+    console.log('CapeTown owner catalogue import finished:',report);
+  }).catch(error=>{
+    capeTownCatalogueJob={...capeTownCatalogueJob,running:false,error:error.message,finished_at:new Date().toISOString()};
+    console.error('CapeTown owner catalogue import failed:',error);
+  });
 });
+app.get('/api/admin/menu/import-starter-catalogue/status', authenticateToken, (req,res)=>res.json(capeTownCatalogueJob));
 
 // =============================================
 // PDF REPORTS ROUTES
