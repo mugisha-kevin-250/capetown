@@ -54,6 +54,7 @@ const JWT_EXPIRY = '7d';
 app.use(cors({
     origin: [
         'https://capetown.onrender.com',
+        'https://capetown-frontend.onrender.com',
         'https://tablevoice.netlify.app',
         /https:\/\/.*\.netlify\.app/,
         /https:\/\/.*\.pages\.dev/,
