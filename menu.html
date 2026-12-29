@@ -76,6 +76,32 @@ main{width:min(100%,960px);padding:20px clamp(12px,3vw,24px) 110px}
 }
 @media(prefers-reduced-motion:reduce){.search-box{transition:none}}
 </style>
+
+<style id="CapeTown-product-card-contrast">
+.product-row{
+ background:rgba(255,255,255,.96)!important;
+ border:1px solid #d4e0d7!important;
+ color:#17271d!important;
+ box-shadow:0 10px 28px rgba(8,35,20,.2),inset 0 1px 0 #fff!important;
+}
+.product-row .product-info h3{color:#14271b!important;text-shadow:none!important}
+.product-row .product-info p{color:#405347!important;opacity:1!important}
+.product-row .price{color:#17663d!important;font-weight:900!important}
+.product-row .product-photo{background:#e8f0ea;border:1px solid #cbd9cf}
+.product-row .photo-placeholder{color:#245c43}
+:root[data-theme="dark"] .product-row{
+ background:rgba(13,27,19,.97)!important;
+ border:1px solid #52695a!important;
+ color:#f5faf6!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+:root[data-theme="dark"] .product-row .product-info h3{color:#fff!important}
+:root[data-theme="dark"] .product-row .product-info p{color:#d3e0d7!important}
+:root[data-theme="dark"] .product-row .price{color:#9de0b2!important}
+:root[data-theme="dark"] .product-row .product-photo{background:#263b2e;border-color:#536b5a}
+:root[data-theme="dark"] .product-row .photo-placeholder{color:#b7e7c4}
+</style>
+
 </head><body>
 <div class="hotel-background" aria-hidden="true"><span class="hotel-slide"></span><span class="hotel-slide"></span><span class="hotel-slide"></span><span class="hotel-slide"></span></div><div id="menuBootLoader" role="status" aria-live="polite" aria-label="Loading menu"><div class="hotel-background" aria-hidden="true"><span class="hotel-slide"></span><span class="hotel-slide"></span><span class="hotel-slide"></span><span class="hotel-slide"></span></div><canvas id="menuLoaderScene" aria-hidden="true"></canvas><div class="loader-inner"><div class="loader-brand">CapeTown · Digital Menu</div><div class="loader-percent" id="menuLoaderPercent">0%</div><div class="loader-caption" id="menuLoaderText">Loading images…</div><div class="loader-track" role="progressbar" aria-label="Menu loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="menuLoaderTrack"><div class="loader-progress" id="menuLoaderProgress"></div></div></div></div>
 <header class="top-header"><div class="header-tools"><button class="round-tool" id="themeToggle" aria-label="Toggle dark mode"><i class="fa-regular fa-moon"></i></button><span class="language">EN</span></div><img class="brand-mark" src="/CapeTown.png" alt="CapeTown logo" onerror="this.style.display='none'"><div class="eyebrow">WELCOME TO</div><h1 id="restaurantName">CapeTown</h1><div class="location-line" id="restaurantLocation">A PLACE TO GATHER · A MOMENT TO REMEMBER <span class="table-pill" id="tableContext" hidden></span></div></header>
@@ -103,46 +129,22 @@ function setMenuProgress(value){
  if(bar)bar.style.width=percent+'%';
  if(track)track.setAttribute('aria-valuenow',String(percent));
 }
-async function waitForMenuImages(host){
- const images=[...host.querySelectorAll('img.product-photo')];
- const label=document.getElementById('menuLoaderText');
- setMenuProgress(0);
- if(label)label.textContent='Loading images…';
- if(!images.length){setMenuProgress(100);if(label)label.textContent='Images loaded · Menu ready';return}
- let settled=0;
- if(label)label.textContent='Loading menu images…';
- await Promise.all(images.map(img=>new Promise(resolve=>{
-  let finished=false;
-  const timer=setTimeout(finish,30000);
-  async function finish(){
-   if(finished)return;
-   finished=true;
-   clearTimeout(timer);
-   try{if(img.naturalWidth&&img.decode)await img.decode()}catch(e){}
-   if(!img.naturalWidth&&img.isConnected){
-    const fallback=document.createElement('div');
-    fallback.className='product-photo photo-placeholder';
-    fallback.innerHTML='<i class="fa-solid fa-utensils"></i>';
-    fallback.setAttribute('role','img');
-    fallback.setAttribute('aria-label','Product image unavailable');
-    img.replaceWith(fallback);
-   }
-   settled++;
-   setMenuProgress((settled/images.length)*100);
-   resolve();
-  }
-  img.loading='eager';
-  img.decoding='sync';
-  try{img.fetchPriority='high'}catch(e){}
-  if(img.complete){finish();return}
-  img.addEventListener('load',finish,{once:true});
-  img.addEventListener('error',finish,{once:true});
- })));
- setMenuProgress(100);
- if(label)label.textContent='Images loaded · Menu ready';
+function prepareMenuImages(host){
+ host.querySelectorAll('img.product-photo').forEach(img=>{
+  img.addEventListener('error',()=>{
+   if(!img.isConnected)return;
+   const fallback=document.createElement('div');
+   fallback.className='product-photo photo-placeholder';
+   fallback.innerHTML='<i class="fa-solid fa-utensils"></i>';
+   fallback.setAttribute('role','img');
+   fallback.setAttribute('aria-label','Product image unavailable');
+   img.replaceWith(fallback);
+  },{once:true});
+ });
 }
+
 function filteredProducts(){const q=document.getElementById('search').value.trim().toLowerCase();return products.filter(p=>(active==='all'||String(p.category_id)===String(active))&&((p.name+' '+p.description).toLowerCase().includes(q)))}
-function render(){const rows=filteredProducts(),host=document.getElementById('products');if(!rows.length){host.innerHTML='<div class="empty-state"><i class="fa-solid fa-utensils"></i><h2>'+(products.length?'No matching items':'Your menu is being prepared')+'</h2><p>'+(products.length?'Try another search or category.':'Our team is preparing the menu. Please check back soon.')+'</p></div>';return}const groups=active==='all'?categories.map(c=>({category:c,items:rows.filter(p=>String(p.category_id)===String(c.id))})).filter(g=>g.items.length):[{category:categories.find(c=>String(c.id)===String(active))||{name:'Menu'},items:rows}];const grouped=new Set(groups.flatMap(g=>g.items.map(p=>String(p.id))));const rest=rows.filter(p=>!grouped.has(String(p.id)));if(rest.length)groups.push({category:{name:'Other'},items:rest});host.innerHTML=groups.map((g,i)=>'<section class="menu-section" id="section-'+esc(g.category.id||'other')+'"><h2 class="section-title">'+esc(g.category.name)+'</h2><div class="product-list">'+g.items.map((p,j)=>'<article class="product-row" style="animation-delay:'+Math.min(j*35,210)+'ms">'+imageMarkup(p)+'<div class="product-info"><h3>'+esc(p.name)+'</h3>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'<div class="price">'+money(p.price)+'</div></div><button class="add-button" type="button" data-add="'+esc(p.id)+'">+ Add</button></article>').join('')+'</div></section>').join('');host.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>addToCart(b.dataset.add)))}
+function render(){const rows=filteredProducts(),host=document.getElementById('products');if(!rows.length){host.innerHTML='<div class="empty-state"><i class="fa-solid fa-utensils"></i><h2>'+(products.length?'No matching items':'Your menu is being prepared')+'</h2><p>'+(products.length?'Try another search or category.':'Our team is preparing the menu. Please check back soon.')+'</p></div>';return}const groups=active==='all'?categories.map(c=>({category:c,items:rows.filter(p=>String(p.category_id)===String(c.id))})).filter(g=>g.items.length):[{category:categories.find(c=>String(c.id)===String(active))||{name:'Menu'},items:rows}];const grouped=new Set(groups.flatMap(g=>g.items.map(p=>String(p.id))));const rest=rows.filter(p=>!grouped.has(String(p.id)));if(rest.length)groups.push({category:{name:'Other'},items:rest});host.innerHTML=groups.map((g,i)=>'<section class="menu-section" id="section-'+esc(g.category.id||'other')+'"><h2 class="section-title">'+esc(g.category.name)+'</h2><div class="product-list">'+g.items.map((p,j)=>'<article class="product-row" style="animation-delay:'+Math.min(j*35,210)+'ms">'+imageMarkup(p)+'<div class="product-info"><h3>'+esc(p.name)+'</h3>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'<div class="price">'+money(p.price)+'</div></div><button class="add-button" type="button" data-add="'+esc(p.id)+'">+ Add</button></article>').join('')+'</div></section>').join('');prepareMenuImages(host);host.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>addToCart(b.dataset.add)))}
 function renderFilters(){const chips=[{id:'all',name:'☰ All'},...categories.map(c=>({id:c.id,name:c.name}))];document.getElementById('filters').innerHTML=chips.map(c=>'<button class="category-chip '+(String(c.id)===String(active)?'active':'')+'" data-category="'+esc(c.id)+'">'+esc(c.name)+'</button>').join('')+'<button class="category-chip search-chip" id="searchToggle" aria-label="Search menu"><i class="fa-solid fa-magnifying-glass"></i></button>';document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.category;renderFilters();render();if(active!=='all'){const s=document.getElementById('section-'+active);if(s)s.scrollIntoView({behavior:'smooth',block:'start'})}else window.scrollTo({top:0,behavior:'smooth'})}));document.getElementById('searchToggle').addEventListener('click',()=>document.getElementById('search').focus())}
 function addToCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;cart[id]=(cart[id]||0)+1;cartRevision++;renderCart();const launch=document.getElementById('cartLaunch');launch.setAttribute('aria-label','Open cart, '+cartEntries().reduce((n,x)=>n+x.q,0)+' items');launch.animate?.([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:260})}
 function cartEntries(){return Object.entries(cart).filter(([,q])=>q>0).map(([id,q])=>({p:products.find(x=>String(x.id)===id),q})).filter(x=>x.p)}
@@ -151,7 +153,7 @@ function showOrderQr(url,total){currentOrderUrl=url;const host=document.getEleme
 document.getElementById('closeOrderQr').addEventListener('click',()=>document.getElementById('orderQrPanel').classList.remove('open'));
 function scheduleOrderSync(){clearTimeout(orderSyncTimer);if(!cartEntries().length||!currentOrderToken)return;orderSyncTimer=setTimeout(()=>syncCartOrder(false),500)}
 async function syncCartOrder(showQr=false){if(orderSyncPromise){await orderSyncPromise;if(showQr&&currentOrderUrl){const total=cartEntries().reduce((n,x)=>n+x.q*Number(x.p.price),0);showOrderQr(currentOrderUrl,total)}return}const items=cartEntries().map(x=>({productId:x.p.id,quantity:x.q}));if(!items.length)return;const revision=cartRevision;const state=document.getElementById('cartOrderState');const generate=document.getElementById('generateOrderQr');if(state)state.textContent=currentOrderToken?'Updating your complete order…':'Creating one QR code for all your items…';if(generate)generate.disabled=true;orderSyncPromise=(async()=>{const url=currentOrderToken?API+'/menu/orders/public/'+encodeURIComponent(currentOrderToken):API+'/menu/orders';const method=currentOrderToken?'PATCH':'POST';const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify({items})});const data=await r.json();if(!r.ok)throw Error(data.error||'Could not prepare the order QR code.');currentOrderToken=data.publicToken||currentOrderToken;currentOrderUrl=data.orderUrl||currentOrderUrl;if(state)state.textContent='Your order is ready. Show the QR code to your server.';if(showQr)showOrderQr(currentOrderUrl,data.totalAmount)})();try{await orderSyncPromise}catch(e){console.error('Order QR generation/update failed:',e);if(state)state.textContent=e.message}finally{orderSyncPromise=null;if(generate)generate.disabled=!cartEntries().length}if(revision!==cartRevision)scheduleOrderSync()}
-async function init(){const loader=document.getElementById('menuBootLoader');const table=new URLSearchParams(location.search).get('table');if(table){const pill=document.getElementById('tableContext');pill.hidden=false;pill.textContent='Table '+table}try{const categoryResponse=await fetch(API+'/menu/categories?_='+Date.now(),{cache:'no-store'});if(!categoryResponse.ok)throw Error('Categories request failed ('+categoryResponse.status+')');const categoryData=await categoryResponse.json();categories=(Array.isArray(categoryData)?categoryData:categoryData.categories||[]).map(c=>({id:String(c.id??c._id??''),name:String(c.name??c.title??'').trim(),description:c.description||''})).filter(c=>c.id&&c.name);renderFilters();}catch(e){console.error('Could not load menu categories:',e);categories=[];renderFilters()}try{const productResponse=await fetch(API+'/menu/products?_='+Date.now(),{cache:'no-store'});if(!productResponse.ok)throw Error('Products request failed ('+productResponse.status+')');const productData=await productResponse.json();products=(Array.isArray(productData)?productData:productData.products||[]).map(p=>({...p,id:String(p.id??p._id??''),category_id:String(p.category_id??p.categoryId??p.category??'')}));render();await waitForMenuImages(document.getElementById('products'))}catch(e){console.error('Could not load menu products:',e);document.getElementById('products').innerHTML='<div class="empty-state"><i class="fa-solid fa-circle-exclamation"></i><h2>Menu products temporarily unavailable</h2><p>Please refresh and try again.</p></div>'}finally{loader.classList.add('done');setTimeout(()=>{loader.remove();stopLoaderScene()},380)}}
+async function init(){const loader=document.getElementById('menuBootLoader');let loaderHidden=false;const hideBootLoader=()=>{if(loaderHidden)return;loaderHidden=true;setMenuProgress(100);const label=document.getElementById('menuLoaderText');if(label)label.textContent='Menu ready';loader.classList.add('done');setTimeout(()=>{loader.remove();stopLoaderScene()},380)};const loaderDeadline=setTimeout(hideBootLoader,3000);const table=new URLSearchParams(location.search).get('table');if(table){const pill=document.getElementById('tableContext');pill.hidden=false;pill.textContent='Table '+table}try{const categoryResponse=await fetch(API+'/menu/categories?_='+Date.now(),{cache:'no-store'});if(!categoryResponse.ok)throw Error('Categories request failed ('+categoryResponse.status+')');const categoryData=await categoryResponse.json();categories=(Array.isArray(categoryData)?categoryData:categoryData.categories||[]).map(c=>({id:String(c.id??c._id??''),name:String(c.name??c.title??'').trim(),description:c.description||''})).filter(c=>c.id&&c.name);renderFilters();}catch(e){console.error('Could not load menu categories:',e);categories=[];renderFilters()}try{const productResponse=await fetch(API+'/menu/products?_='+Date.now(),{cache:'no-store'});if(!productResponse.ok)throw Error('Products request failed ('+productResponse.status+')');const productData=await productResponse.json();products=(Array.isArray(productData)?productData:productData.products||[]).map(p=>({...p,id:String(p.id??p._id??''),category_id:String(p.category_id??p.categoryId??p.category??'')}));render();hideBootLoader()}catch(e){console.error('Could not load menu products:',e);document.getElementById('products').innerHTML='<div class="empty-state"><i class="fa-solid fa-circle-exclamation"></i><h2>Menu products temporarily unavailable</h2><p>Please refresh and try again.</p></div>'}finally{clearTimeout(loaderDeadline);hideBootLoader()}}
 function stopLoaderScene(){
  if(window.__capeLoaderFrame)cancelAnimationFrame(window.__capeLoaderFrame);
  if(window.__capeLoaderResize)window.removeEventListener('resize',window.__capeLoaderResize);
