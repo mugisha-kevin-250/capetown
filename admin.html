@@ -1604,7 +1604,12 @@ document.addEventListener('click',function(event){
             return data;
         }
 
+        let authBootWatchdog = null;
         function hideAuthBootScreen() {
+            if (authBootWatchdog) {
+                clearTimeout(authBootWatchdog);
+                authBootWatchdog = null;
+            }
             const boot = document.getElementById('authBootScreen');
             if (boot) boot.style.display = 'none';
         }
@@ -1620,6 +1625,12 @@ document.addEventListener('click',function(event){
             document.getElementById('loginOverlay').classList.add('hidden');
             document.getElementById('adminPage').style.display = 'flex';
         }
+
+        // Failsafe: always reveal the sign-in form if startup auth stalls.
+        authBootWatchdog = setTimeout(() => {
+            console.warn('Session restoration timed out; showing sign-in form.');
+            showLogin();
+        }, 12000);
 
         async function login() {
             const email = document.getElementById('loginEmail').value.trim();
@@ -1660,10 +1671,14 @@ document.addEventListener('click',function(event){
                 showLogin();
                 return;
             }
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 8000);
             try {
                 const res = await fetch(`${API_BASE}/auth/verify`, {
                     headers: { 'Authorization': `Bearer ${token}` },
-                    credentials: 'include'
+                    credentials: 'include',
+                    cache: 'no-store',
+                    signal: controller.signal
                 });
                 if (res.ok) {
                     showAdmin();
@@ -1673,8 +1688,12 @@ document.addEventListener('click',function(event){
                     showLogin();
                 }
             } catch (err) {
+                // A stalled verification must never leave the manager portal on its boot screen.
+                if (err && err.name !== 'AbortError') console.warn('Session verification failed:', err);
                 localStorage.removeItem('serveRateToken');
                 showLogin();
+            } finally {
+                clearTimeout(timeout);
             }
         }
 
