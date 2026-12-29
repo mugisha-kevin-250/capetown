@@ -55,7 +55,7 @@ const money=n=>Number(n||0).toLocaleString(undefined,{maximumFractionDigits:2})+
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('CapeTown-menu-theme',t)}catch(e){}document.getElementById('themeToggle').innerHTML=t==='dark'?'<i class="fa-regular fa-sun"></i>':'<i class="fa-regular fa-moon"></i>'}
 try{setTheme(localStorage.getItem('CapeTown-menu-theme')||'light')}catch(e){setTheme('light')}
 document.getElementById('themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
-function imageMarkup(p){return p.image_url?'<img class="product-photo" loading="eager" decoding="async" src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" onerror="this.outerHTML=\\'<div class=&quot;product-photo photo-placeholder&quot;><i class=&quot;fa-solid fa-utensils&quot;></i></div>\\'">':'<div class="product-photo photo-placeholder"><i class="fa-solid fa-utensils"></i></div>'}
+function imageMarkup(p){return p.image_url?'<img class="product-photo" loading="eager" decoding="async" src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':'<div class="product-photo photo-placeholder"><i class="fa-solid fa-utensils"></i></div>'}
 async function waitForMenuImages(host){
  const images=[...host.querySelectorAll('img.product-photo')];
  const label=document.getElementById('menuLoaderText');
