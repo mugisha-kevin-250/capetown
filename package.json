@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "deploy:pages": "wrangler pages deploy . --project-name=capetown"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
