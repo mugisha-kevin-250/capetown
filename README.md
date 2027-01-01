@@ -1,23 +1,34 @@
 # CapeTown
 
-CapeTown is split into a static Cloudflare Pages frontend and a Node.js/Express backend on Render. MongoDB Atlas remains the backend database.
+CapeTown is split into a static frontend hosted on Firebase Hosting and a Node.js/Express backend on Render. MongoDB Atlas remains the backend database.
 
-## Cloudflare Pages frontend
+## Firebase Hosting frontend
 
-Connect `mugisha-kevin-250/capetown` to Cloudflare Pages using the `main` branch.
+Firebase project: `capetown-k-hotel`
 
-- Framework preset: **None**
-- Build command: leave empty (no build is required)
-- Build output directory: `.`
-- Deploy command, if your Cloudflare deployment screen asks for one: `npm run deploy:pages`
+- GitHub repository: `mugisha-kevin-250/capetown`
+- Branch: `main`
+- Public directory: repository root (`.`)
+- Build command: none (the frontend is static HTML/CSS/JavaScript)
+- Firebase Hosting config: `firebase.json`
+- Firebase project alias: `.firebaserc`
 
-The Pages deploy command is `wrangler pages deploy . --project-name=capetown`. Do **not** use `npx wrangler deploy`: that command deploys a Worker script, not this static Pages site.
+The Hosting ignore list excludes backend source, package files, local data, and documentation from the public deployment. The frontend pages continue to call the Render API directly at `https://capetown.onrender.com/api`.
 
-The frontend calls the production API at `https://capetown.onrender.com/api`. The frontend HTML files intentionally keep this backend URL so browser requests go to Render rather than to the Pages origin.
+From the repository root in Windows CMD:
+
+```cmd
+npm install -g firebase-tools
+firebase login
+firebase use capetown-k-hotel
+firebase deploy --only hosting
+```
+
+If Firebase asks you to initialize Hosting, select the existing project `capetown-k-hotel`, use `.` as the public directory, and answer **No** to configuring as a single-page app. Keep the checked-in `firebase.json` and `.firebaserc` files.
 
 ## Render backend
 
-Keep the Render service as a separate Node web service:
+Keep the Render service separate:
 
 - Repository: `mugisha-kevin-250/capetown`
 - Branch: `main`
@@ -27,17 +38,17 @@ Keep the Render service as a separate Node web service:
 Required Render environment variables:
 
 - `NODE_ENV=production`
-- `MONGODB_URI`: the dedicated CapeTown MongoDB Atlas connection string (do not use the Avera database)
+- `MONGODB_URI`: the dedicated CapeTown MongoDB Atlas connection string
 - `JWT_SECRET`: a long, random secret
-- `FRONTEND_URL=https://capetown.pages.dev`
+- `FRONTEND_URL=https://capetown-k-hotel.web.app`
 
-Optional email configuration can remain in Render: `MAILJET_API_KEY`, `MAILJET_API_SECRET`, `MAILJET_FROM_EMAIL`, and `MAILJET_FROM_NAME`.
+Optional email configuration can remain on Render: `MAILJET_API_KEY`, `MAILJET_API_SECRET`, `MAILJET_FROM_EMAIL`, and `MAILJET_FROM_NAME`.
 
-The backend CORS allowlist already supports Cloudflare Pages domains. Never put MongoDB credentials, JWT secrets, or email API credentials in Cloudflare Pages frontend variables or browser code.
+The backend CORS allowlist includes the Firebase Hosting domains `https://capetown-k-hotel.web.app` and `https://capetown-k-hotel.firebaseapp.com`. Do not put MongoDB credentials, JWT secrets, or email API credentials in Firebase Hosting frontend files.
 
 ## Verify after deployment
 
-1. Open `https://capetown.pages.dev`.
-2. Open `https://capetown.onrender.com/healthz` (if the backend health route is enabled) or test a public API endpoint such as `/api/menu/categories`.
-3. Confirm browser Network requests from Pages go to `https://capetown.onrender.com/api/...` and do not fail with CORS errors.
-4. Confirm the Render service has the CapeTown Atlas URI and is connected before testing authenticated admin operations.
+1. Open `https://capetown-k-hotel.web.app`.
+2. Test the public API at `https://capetown.onrender.com/api/menu/categories`.
+3. Confirm browser Network requests from the Firebase site go to `https://capetown.onrender.com/api/...` and do not fail with CORS errors.
+4. Confirm Render has the CapeTown Atlas URI and is connected before testing authenticated admin operations.
