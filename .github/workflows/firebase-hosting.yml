@@ -1,4 +1,5 @@
 name: Deploy CapeTown frontend to Firebase Hosting
+# Deployment trigger refreshed after Firebase credentials were added.
 
 on:
   push:
