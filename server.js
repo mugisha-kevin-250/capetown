@@ -54,6 +54,8 @@ const JWT_EXPIRY = '7d';
 app.use(cors({
     origin: [
         'https://capetown.onrender.com',
+        'https://capetown-k-hotel.web.app',
+        'https://capetown-k-hotel.firebaseapp.com',
         'https://capetown-frontend.onrender.com',
         'https://tablevoice.netlify.app',
         /https:\/\/.*\.netlify\.app/,
@@ -2244,10 +2246,12 @@ function getMenuOrderPageUrl(req, token) {
   try {
     const parsed = new URL(origin);
     const host = parsed.hostname.toLowerCase();
-    const isCloudflarePages = parsed.protocol === 'https:' &&
+    const isHostedFrontend = parsed.protocol === 'https:' &&
       (host === 'pages.dev' || host.endsWith('.pages.dev') ||
-       host === 'cloudflarepages.com' || host.endsWith('.cloudflarepages.com'));
-    if (isCloudflarePages) return parsed.origin + '/order.html?token=' + encodeURIComponent(token);
+       host === 'cloudflarepages.com' || host.endsWith('.cloudflarepages.com') ||
+       host === 'capetown-k-hotel.web.app' ||
+       host === 'capetown-k-hotel.firebaseapp.com');
+    if (isHostedFrontend) return parsed.origin + '/order.html?token=' + encodeURIComponent(token);
   } catch (_) {}
   return 'https://capetown.onrender.com/order.html?token=' + encodeURIComponent(token);
 }
