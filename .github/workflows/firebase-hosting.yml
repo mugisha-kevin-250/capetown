@@ -1,0 +1,39 @@
+name: Deploy CapeTown frontend to Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'admin.html'
+      - 'menu.html'
+      - 'order.html'
+      - 'server.html'
+      - 'icon.svg'
+      - 'manifest.webmanifest'
+      - 'server.webmanifest'
+      - 'service-worker.js'
+      - 'capetown-device-sdk.js'
+      - 'firebase.json'
+      - '.firebaserc'
+      - '.github/workflows/firebase-hosting.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy frontend to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CAPETOWN_K_HOTEL }}
+          projectId: capetown-k-hotel
+          channelId: live
